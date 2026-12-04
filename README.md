@@ -41,7 +41,7 @@ src/app/          Expo Router screens
 src/components/   Shared UI
 src/constants/    Theme tokens
 src/hooks/        Shared hooks
-agents/           Tool-agnostic agent guidance (when added)
+agents/           Tool-agnostic agent guidance (AGENTS, SKILLS, RULES)
 ```
 
 ## License
