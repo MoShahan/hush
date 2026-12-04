@@ -1,16 +1,21 @@
+import '@/global.css';
+
 import { Link, Stack } from 'expo-router';
 import { hideAsync, preventAutoHideAsync } from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { Pressable, useColorScheme } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useTheme } from '@/hooks/use-theme';
+import { ThemeProvider } from '@/providers/theme-provider';
 
 preventAutoHideAsync();
 
-export default function RootLayout() {
+function RootNavigator() {
+  const theme = useTheme();
   const colorScheme = useColorScheme();
-  const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
 
   useEffect(() => {
     hideAsync();
@@ -18,6 +23,7 @@ export default function RootLayout() {
 
   return (
     <Stack
+      key={colorScheme}
       screenOptions={{
         headerStyle: { backgroundColor: theme.background },
         headerTintColor: theme.text,
@@ -35,9 +41,11 @@ export default function RootLayout() {
                 accessibilityRole="button"
                 accessibilityLabel="Open settings"
                 hitSlop={8}
-                style={{ paddingHorizontal: Spacing.one }}
+                style={{ paddingHorizontal: Spacing.xs }}
               >
-                <ThemedText type="default">Settings</ThemedText>
+                <ThemedText type="default" themeColor="accent">
+                  Settings
+                </ThemedText>
               </Pressable>
             </Link>
           ),
@@ -45,5 +53,13 @@ export default function RootLayout() {
       />
       <Stack.Screen name="settings" options={{ title: 'Settings' }} />
     </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider initialPreference="system">
+      <RootNavigator />
+    </ThemeProvider>
   );
 }
