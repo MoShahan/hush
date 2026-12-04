@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "silence",
-    "slug": "silence",
+    "name": "Hush",
+    "slug": "hush",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "silence",
+    "scheme": "hush",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
