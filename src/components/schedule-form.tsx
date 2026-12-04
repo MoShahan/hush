@@ -6,7 +6,9 @@ import { ThemedText } from '@/components/themed-text';
 import { TimeField } from '@/components/time-field';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { isOvernight } from '@/services/schedule';
 import type { QuietMode } from '@/types/schedule';
+import { overnightRangeHint } from '@/utils/time';
 
 import type { ReactNode } from 'react';
 
@@ -42,11 +44,18 @@ type ScheduleFormProps = {
   values: ScheduleFormValues;
   onChange: (values: ScheduleFormValues) => void;
   error?: string | null;
+  warning?: string | null;
   children?: ReactNode;
 };
 
-export function ScheduleForm({ values, onChange, error, children }: ScheduleFormProps) {
+export function ScheduleForm({ values, onChange, error, warning, children }: ScheduleFormProps) {
   const theme = useTheme();
+  const overnight = overnightRangeHint(values.startMinutes, values.endMinutes);
+  const endLabel = isOvernight(values.startMinutes, values.endMinutes)
+    ? values.startMinutes === values.endMinutes
+      ? 'End (all day)'
+      : 'End (next day)'
+    : 'End';
 
   const patch = (partial: Partial<ScheduleFormValues>) => {
     onChange({ ...values, ...partial });
@@ -81,17 +90,24 @@ export function ScheduleForm({ values, onChange, error, children }: ScheduleForm
         />
       </View>
 
-      <View style={styles.times}>
-        <TimeField
-          label="Start"
-          minutes={values.startMinutes}
-          onChange={(startMinutes) => patch({ startMinutes })}
-        />
-        <TimeField
-          label="End"
-          minutes={values.endMinutes}
-          onChange={(endMinutes) => patch({ endMinutes })}
-        />
+      <View style={styles.timesBlock}>
+        <View style={styles.times}>
+          <TimeField
+            label="Start"
+            minutes={values.startMinutes}
+            onChange={(startMinutes) => patch({ startMinutes })}
+          />
+          <TimeField
+            label={endLabel}
+            minutes={values.endMinutes}
+            onChange={(endMinutes) => patch({ endMinutes })}
+          />
+        </View>
+        {overnight ? (
+          <ThemedText themeColor="accent" style={styles.hint}>
+            {overnight}
+          </ThemedText>
+        ) : null}
       </View>
 
       <DayPicker days={values.days} onChange={(days) => patch({ days })} />
@@ -122,6 +138,22 @@ export function ScheduleForm({ values, onChange, error, children }: ScheduleForm
         />
       </View>
 
+      {warning ? (
+        <View
+          style={[
+            styles.banner,
+            {
+              backgroundColor: theme.accentMuted,
+              borderColor: theme.accent,
+            },
+          ]}
+        >
+          <ThemedText themeColor="accent" style={styles.hint}>
+            {warning}
+          </ThemedText>
+        </View>
+      ) : null}
+
       {error ? (
         <ThemedText themeColor="danger" style={styles.error}>
           {error}
@@ -150,6 +182,9 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     fontWeight: '500',
   },
+  timesBlock: {
+    gap: Spacing.sm,
+  },
   times: {
     flexDirection: 'row',
     gap: Spacing.md,
@@ -169,6 +204,15 @@ const styles = StyleSheet.create({
   caption: {
     fontSize: 14,
     lineHeight: 20,
+  },
+  hint: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  banner: {
+    borderWidth: 1,
+    borderRadius: Radius.md,
+    padding: Spacing.lg,
   },
   error: {
     fontSize: 14,

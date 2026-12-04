@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -14,6 +14,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useSchedules } from '@/hooks/use-schedules';
+import { findOverlappingSchedules, formatOverlapWarning } from '@/services/schedule-overlap';
 
 function toFormValues(schedule: {
   name: string;
@@ -35,7 +36,7 @@ function toFormValues(schedule: {
 
 export default function EditScheduleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getById, update, remove } = useSchedules();
+  const { schedules, getById, update, remove } = useSchedules();
   const [values, setValues] = useState<ScheduleFormValues>(DEFAULT_SCHEDULE_FORM);
   const [title, setTitle] = useState('Edit schedule');
   const [loading, setLoading] = useState(true);
@@ -70,6 +71,23 @@ export default function EditScheduleScreen() {
       active = false;
     };
   }, [getById, id]);
+
+  const warning = useMemo(
+    () =>
+      formatOverlapWarning(
+        findOverlappingSchedules(
+          {
+            id,
+            startMinutes: values.startMinutes,
+            endMinutes: values.endMinutes,
+            days: values.days,
+            enabled: values.enabled,
+          },
+          schedules
+        )
+      ),
+    [id, schedules, values.days, values.enabled, values.endMinutes, values.startMinutes]
+  );
 
   const handleSave = async () => {
     if (!id) {
@@ -133,7 +151,7 @@ export default function EditScheduleScreen() {
           ) : missing ? (
             <ThemedText themeColor="textSecondary">Schedule not found.</ThemedText>
           ) : (
-            <ScheduleForm values={values} onChange={setValues} error={error}>
+            <ScheduleForm values={values} onChange={setValues} error={error} warning={warning}>
               <PrimaryButton
                 label={saving ? 'Saving…' : 'Save changes'}
                 disabled={saving}

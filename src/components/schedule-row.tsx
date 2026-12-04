@@ -4,6 +4,7 @@ import { DAY_LABELS } from '@/components/day-picker';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { isOvernight } from '@/services/schedule';
 import type { QuietSchedule } from '@/types/schedule';
 import { formatMinutes } from '@/utils/time';
 
@@ -15,6 +16,9 @@ type ScheduleRowProps = {
 
 export function ScheduleRow({ schedule, onPress, onToggleEnabled }: ScheduleRowProps) {
   const theme = useTheme();
+  const overnight = isOvernight(schedule.startMinutes, schedule.endMinutes);
+  const rangeLabel =
+    schedule.startMinutes === schedule.endMinutes ? 'All day' : overnight ? 'Overnight' : null;
 
   return (
     <Pressable
@@ -35,7 +39,7 @@ export function ScheduleRow({ schedule, onPress, onToggleEnabled }: ScheduleRowP
           {formatMinutes(schedule.startMinutes)} – {formatMinutes(schedule.endMinutes)}
         </ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.meta}>
-          {schedule.mode}
+          {rangeLabel ? `${rangeLabel} · ${schedule.mode}` : schedule.mode}
         </ThemedText>
         <View style={styles.days}>
           {DAY_LABELS.map((label, index) => {

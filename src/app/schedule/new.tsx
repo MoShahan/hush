@@ -1,5 +1,5 @@
 import { router, Stack } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -13,12 +13,29 @@ import {
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useSchedules } from '@/hooks/use-schedules';
+import { findOverlappingSchedules, formatOverlapWarning } from '@/services/schedule-overlap';
 
 export default function NewScheduleScreen() {
-  const { create } = useSchedules();
+  const { schedules, create } = useSchedules();
   const [values, setValues] = useState<ScheduleFormValues>(DEFAULT_SCHEDULE_FORM);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const warning = useMemo(
+    () =>
+      formatOverlapWarning(
+        findOverlappingSchedules(
+          {
+            startMinutes: values.startMinutes,
+            endMinutes: values.endMinutes,
+            days: values.days,
+            enabled: values.enabled,
+          },
+          schedules
+        )
+      ),
+    [schedules, values.days, values.enabled, values.endMinutes, values.startMinutes]
+  );
 
   const handleSave = async () => {
     const validationError = validateScheduleForm(values);
@@ -51,7 +68,7 @@ export default function NewScheduleScreen() {
       <Stack.Screen options={{ title: 'Add schedule' }} />
       <ThemedView style={styles.container}>
         <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.safeArea}>
-          <ScheduleForm values={values} onChange={setValues} error={error}>
+          <ScheduleForm values={values} onChange={setValues} error={error} warning={warning}>
             <PrimaryButton
               label={saving ? 'Saving…' : 'Save schedule'}
               disabled={saving}

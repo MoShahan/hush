@@ -1,4 +1,10 @@
-import { dateToMinutes, formatMinutes, minutesToDate } from '@/utils/time';
+import {
+  dateToMinutes,
+  formatMinutes,
+  formatTimeRange,
+  minutesToDate,
+  overnightRangeHint,
+} from '@/utils/time';
 
 describe('time utils', () => {
   test('formatMinutes pads hours and minutes', () => {
@@ -15,5 +21,15 @@ describe('time utils', () => {
   test('minutesToDate / dateToMinutes round-trip', () => {
     const date = minutesToDate(17 * 60 + 45);
     expect(dateToMinutes(date)).toBe(17 * 60 + 45);
+  });
+
+  test('formatTimeRange and overnightRangeHint label overnight windows', () => {
+    expect(formatTimeRange(9 * 60, 17 * 60)).toBe('09:00 – 17:00');
+    expect(formatTimeRange(22 * 60, 6 * 60)).toBe('22:00 – 06:00 · overnight');
+    expect(formatTimeRange(9 * 60, 9 * 60)).toBe('09:00 – 09:00 · all day');
+
+    expect(overnightRangeHint(9 * 60, 17 * 60)).toBeNull();
+    expect(overnightRangeHint(22 * 60, 6 * 60)).toContain('overnight');
+    expect(overnightRangeHint(9 * 60, 9 * 60)).toContain('24 hours');
   });
 });
