@@ -6,6 +6,8 @@ describe('settings helpers', () => {
     expect(mergeAppSettings()).toEqual(DEFAULT_APP_SETTINGS);
     expect(mergeAppSettings({ globalEnabled: false }).globalEnabled).toBe(false);
     expect(mergeAppSettings({ globalEnabled: false }).notifyOnQuietChange).toBe(true);
+    expect(mergeAppSettings().onboardingCompleted).toBe(false);
+    expect(mergeAppSettings({ onboardingCompleted: true }).onboardingCompleted).toBe(true);
   });
 
   test('mergeAppSettings rejects invalid theme values', () => {

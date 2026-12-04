@@ -19,6 +19,7 @@ export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSett
     restorePreviousMode: partial?.restorePreviousMode ?? DEFAULT_APP_SETTINGS.restorePreviousMode,
     notifyOnQuietChange: partial?.notifyOnQuietChange ?? DEFAULT_APP_SETTINGS.notifyOnQuietChange,
     theme,
+    onboardingCompleted: partial?.onboardingCompleted ?? DEFAULT_APP_SETTINGS.onboardingCompleted,
   };
 }
 

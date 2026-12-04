@@ -9,6 +9,8 @@ export type AppSettings = {
   /** Local notifications when quiet starts/ends. */
   notifyOnQuietChange: boolean;
   theme: ThemePreference;
+  /** First-run permission onboarding finished (or skipped). */
+  onboardingCompleted: boolean;
 };
 
 export type RuntimeState = {
@@ -21,6 +23,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   restorePreviousMode: true,
   notifyOnQuietChange: true,
   theme: 'system',
+  onboardingCompleted: false,
 };
 
 export const DEFAULT_RUNTIME_STATE: RuntimeState = {

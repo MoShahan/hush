@@ -53,6 +53,10 @@ function RootNavigator() {
         }}
       />
       <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+      <Stack.Screen
+        name="onboarding"
+        options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }}
+      />
       <Stack.Screen name="schedule/new" options={{ title: 'Add schedule' }} />
       <Stack.Screen name="schedule/[id]" options={{ title: 'Edit schedule' }} />
     </Stack>

@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -31,12 +31,29 @@ export default function HomeScreen() {
     }, [refresh, refreshSettings])
   );
 
+  useEffect(() => {
+    if (!settingsLoading && !settings.onboardingCompleted) {
+      router.replace('/onboarding');
+    }
+  }, [settings.onboardingCompleted, settingsLoading]);
+
   const status = useMemo(
     () => getHomeQuietStatus(schedules, settings.globalEnabled),
     [schedules, settings.globalEnabled]
   );
 
   const showList = !loading && schedules.length > 0;
+  const awaitingOnboarding = settingsLoading || !settings.onboardingCompleted;
+
+  if (awaitingOnboarding) {
+    return (
+      <ThemedView style={styles.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.safeArea}>
+          <ThemedText themeColor="textSecondary">Loading…</ThemedText>
+        </SafeAreaView>
+      </ThemedView>
+    );
+  }
 
   return (
     <ThemedView style={styles.container}>
