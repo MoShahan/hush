@@ -1,0 +1,112 @@
+import {
+  checkDndAccess,
+  getRingerMode,
+  isRingerModuleAvailable,
+  setRingerMode,
+} from '@/services/ringer';
+import { loadRuntimeState, loadSettings, patchRuntimeState } from '@/stores/settings-store';
+import type { QuietMode, RingerMode } from '@/types/schedule';
+import type { RuntimeState } from '@/types/settings';
+
+export class QuietSessionError extends Error {
+  readonly code: 'DND_REQUIRED' | 'UNAVAILABLE' | 'APPLY_FAILED';
+
+  constructor(code: QuietSessionError['code'], message: string) {
+    super(message);
+    this.name = 'QuietSessionError';
+    this.code = code;
+  }
+}
+
+export type ApplyQuietResult = {
+  applied: QuietMode;
+  previousRingerMode: RingerMode;
+  activeScheduleId: string;
+};
+
+export type EndQuietResult = {
+  restored: RingerMode | null;
+  runtime: RuntimeState;
+};
+
+/**
+ * Enter a quiet window: persist the pre-quiet ringer (once), then apply silent/vibrate.
+ * If already in a quiet session, keeps the original previousRingerMode.
+ */
+export async function applyQuietMode(
+  scheduleId: string,
+  mode: QuietMode
+): Promise<ApplyQuietResult> {
+  if (!isRingerModuleAvailable()) {
+    throw new QuietSessionError(
+      'UNAVAILABLE',
+      'Ringer control requires an Android development build.'
+    );
+  }
+
+  if (!(await checkDndAccess())) {
+    throw new QuietSessionError(
+      'DND_REQUIRED',
+      'Do Not Disturb access is required before applying quiet mode.'
+    );
+  }
+
+  const runtime = await loadRuntimeState();
+  const current = await getRingerMode();
+  const previousRingerMode =
+    runtime.activeScheduleId == null ? current : (runtime.previousRingerMode ?? current);
+
+  try {
+    await setRingerMode(mode);
+  } catch (error) {
+    throw new QuietSessionError(
+      'APPLY_FAILED',
+      error instanceof Error ? error.message : 'Failed to apply quiet mode.'
+    );
+  }
+
+  await patchRuntimeState({
+    previousRingerMode,
+    activeScheduleId: scheduleId,
+  });
+
+  return {
+    applied: mode,
+    previousRingerMode,
+    activeScheduleId: scheduleId,
+  };
+}
+
+/**
+ * Leave the active quiet window. Restores previousRingerMode when Settings allow it.
+ */
+export async function endQuietMode(): Promise<EndQuietResult> {
+  if (!isRingerModuleAvailable()) {
+    throw new QuietSessionError(
+      'UNAVAILABLE',
+      'Ringer control requires an Android development build.'
+    );
+  }
+
+  const settings = await loadSettings();
+  const runtime = await loadRuntimeState();
+  let restored: RingerMode | null = null;
+
+  if (settings.restorePreviousMode && runtime.previousRingerMode) {
+    try {
+      restored = await setRingerMode(runtime.previousRingerMode);
+    } catch (error) {
+      throw new QuietSessionError(
+        'APPLY_FAILED',
+        error instanceof Error ? error.message : 'Failed to restore previous ringer mode.'
+      );
+    }
+  }
+
+  const next = await patchRuntimeState({
+    previousRingerMode: null,
+    activeScheduleId: null,
+  });
+
+  return { restored, runtime: next };
+}

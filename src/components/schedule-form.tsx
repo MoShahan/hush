@@ -44,12 +44,21 @@ export function validateScheduleForm(values: ScheduleFormValues): string | null 
 type ScheduleFormProps = {
   values: ScheduleFormValues;
   onChange: (values: ScheduleFormValues) => void;
+  /** Called before enabling; return false to keep the schedule disabled. */
+  onRequestEnable?: () => boolean | Promise<boolean>;
   error?: string | null;
   warning?: string | null;
   children?: ReactNode;
 };
 
-export function ScheduleForm({ values, onChange, error, warning, children }: ScheduleFormProps) {
+export function ScheduleForm({
+  values,
+  onChange,
+  onRequestEnable,
+  error,
+  warning,
+  children,
+}: ScheduleFormProps) {
   const theme = useTheme();
   const overnight = overnightRangeHint(values.startMinutes, values.endMinutes);
   const endLabel = isOvernight(values.startMinutes, values.endMinutes)
@@ -137,8 +146,16 @@ export function ScheduleForm({ values, onChange, error, warning, children }: Sch
           accessibilityState={{ checked: values.enabled }}
           value={values.enabled}
           onValueChange={(enabled) => {
-            hapticSelection();
-            patch({ enabled });
+            void (async () => {
+              if (enabled && onRequestEnable) {
+                const allowed = await onRequestEnable();
+                if (!allowed) {
+                  return;
+                }
+              }
+              hapticSelection();
+              patch({ enabled });
+            })();
           }}
           trackColor={{ false: theme.border, true: theme.accentMuted }}
           thumbColor={values.enabled ? theme.accent : theme.surfaceMuted}

@@ -14,6 +14,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useSchedules } from '@/hooks/use-schedules';
+import { ensureScheduleEnableAllowed } from '@/services/dnd-gate';
 import { findOverlappingSchedules, formatOverlapWarning } from '@/services/schedule-overlap';
 import { hapticError, hapticSuccess, hapticWarning } from '@/utils/haptics';
 
@@ -101,6 +102,15 @@ export default function EditScheduleScreen() {
       return;
     }
 
+    if (values.enabled) {
+      const allowed = await ensureScheduleEnableAllowed();
+      if (!allowed) {
+        hapticError();
+        setError('Grant Do Not Disturb access before enabling this schedule.');
+        return;
+      }
+    }
+
     setSaving(true);
     setError(null);
     try {
@@ -158,7 +168,13 @@ export default function EditScheduleScreen() {
           ) : missing ? (
             <ThemedText themeColor="textSecondary">Schedule not found.</ThemedText>
           ) : (
-            <ScheduleForm values={values} onChange={setValues} error={error} warning={warning}>
+            <ScheduleForm
+              values={values}
+              onChange={setValues}
+              onRequestEnable={ensureScheduleEnableAllowed}
+              error={error}
+              warning={warning}
+            >
               <PrimaryButton
                 label={saving ? 'Saving…' : 'Save changes'}
                 disabled={saving}

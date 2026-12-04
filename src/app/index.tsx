@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DndAccessBanner } from '@/components/dnd-access-banner';
 import { EmptyState } from '@/components/empty-state';
 import { Fab } from '@/components/fab';
 import { GlobalPauseRow } from '@/components/global-pause-row';
@@ -11,8 +12,10 @@ import { StatusHeader } from '@/components/status-header';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { useDndAccess } from '@/hooks/use-dnd-access';
 import { useSchedules } from '@/hooks/use-schedules';
 import { useSettings } from '@/hooks/use-settings';
+import { ensureScheduleEnableAllowed } from '@/services/dnd-gate';
 import { getHomeQuietStatus } from '@/services/home-status';
 
 export default function HomeScreen() {
@@ -23,12 +26,21 @@ export default function HomeScreen() {
     refresh: refreshSettings,
     update: updateSettings,
   } = useSettings();
+  const {
+    loading: dndLoading,
+    blocked: dndBlocked,
+    unavailable: dndUnavailable,
+    busy: dndBusy,
+    refresh: refreshDnd,
+    requestAccess: requestDnd,
+  } = useDndAccess();
 
   useFocusEffect(
     useCallback(() => {
       void refresh();
       void refreshSettings();
-    }, [refresh, refreshSettings])
+      void refreshDnd();
+    }, [refresh, refreshDnd, refreshSettings])
   );
 
   useEffect(() => {
@@ -44,6 +56,7 @@ export default function HomeScreen() {
 
   const showList = !loading && schedules.length > 0;
   const awaitingOnboarding = settingsLoading || !settings.onboardingCompleted;
+  const showDndBanner = !dndLoading && dndBlocked;
 
   if (awaitingOnboarding) {
     return (
@@ -59,6 +72,16 @@ export default function HomeScreen() {
     <ThemedView style={styles.container}>
       <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.safeArea}>
         <StatusHeader isQuiet={status.isQuiet} detail={status.detail} />
+
+        {showDndBanner ? (
+          <DndAccessBanner
+            unavailable={dndUnavailable}
+            busy={dndBusy}
+            onRequestAccess={() => {
+              void requestDnd();
+            }}
+          />
+        ) : null}
 
         {!settingsLoading ? (
           <GlobalPauseRow
@@ -93,7 +116,17 @@ export default function HomeScreen() {
                   schedule={item}
                   onPress={() => router.push(`/schedule/${item.id}`)}
                   onToggleEnabled={(enabled) => {
-                    void update(item.id, { enabled });
+                    void (async () => {
+                      if (enabled) {
+                        const allowed = await ensureScheduleEnableAllowed();
+                        if (!allowed) {
+                          void refreshDnd();
+                          return;
+                        }
+                      }
+                      await update(item.id, { enabled });
+                      void refreshDnd();
+                    })();
                   }}
                 />
               )}

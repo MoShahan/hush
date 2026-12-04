@@ -1,18 +1,35 @@
+import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppearanceControl } from '@/components/appearance-control';
+import { DndAccessBanner } from '@/components/dnd-access-banner';
 import { SettingsToggleRow } from '@/components/settings-toggle-row';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing, type ThemePreference } from '@/constants/theme';
+import { useDndAccess } from '@/hooks/use-dnd-access';
 import { useSettings } from '@/hooks/use-settings';
 import { useThemeContext } from '@/providers/theme-provider';
 
 export default function SettingsScreen() {
   const { settings, loading, update } = useSettings();
   const { setPreference } = useThemeContext();
+  const {
+    loading: dndLoading,
+    blocked: dndBlocked,
+    unavailable: dndUnavailable,
+    busy: dndBusy,
+    refresh: refreshDnd,
+    requestAccess: requestDnd,
+  } = useDndAccess();
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshDnd();
+    }, [refreshDnd])
+  );
 
   const patch = useCallback(
     (partial: Parameters<typeof update>[0]) => {
@@ -36,6 +53,27 @@ export default function SettingsScreen() {
           contentContainerStyle={styles.content}
           contentInsetAdjustmentBehavior="automatic"
         >
+          <View style={styles.section}>
+            <ThemedText type="smallBold" themeColor="textSecondary" style={styles.sectionLabel}>
+              Permissions
+            </ThemedText>
+            {!dndLoading && dndBlocked ? (
+              <DndAccessBanner
+                unavailable={dndUnavailable}
+                busy={dndBusy}
+                onRequestAccess={() => {
+                  void requestDnd();
+                }}
+              />
+            ) : !dndLoading ? (
+              <ThemedText themeColor="textSecondary" style={styles.privacy}>
+                Do Not Disturb access is granted. Quiet schedules can mute your phone.
+              </ThemedText>
+            ) : (
+              <ThemedText themeColor="textSecondary">Checking permissions…</ThemedText>
+            )}
+          </View>
+
           <View style={styles.section}>
             <ThemedText type="smallBold" themeColor="textSecondary" style={styles.sectionLabel}>
               Quiet behavior

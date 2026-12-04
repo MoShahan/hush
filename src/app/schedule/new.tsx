@@ -13,6 +13,7 @@ import {
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useSchedules } from '@/hooks/use-schedules';
+import { ensureScheduleEnableAllowed } from '@/services/dnd-gate';
 import { findOverlappingSchedules, formatOverlapWarning } from '@/services/schedule-overlap';
 import { hapticError, hapticSuccess } from '@/utils/haptics';
 
@@ -46,6 +47,15 @@ export default function NewScheduleScreen() {
       return;
     }
 
+    if (values.enabled) {
+      const allowed = await ensureScheduleEnableAllowed();
+      if (!allowed) {
+        hapticError();
+        setError('Grant Do Not Disturb access before enabling this schedule.');
+        return;
+      }
+    }
+
     setSaving(true);
     setError(null);
     try {
@@ -72,7 +82,13 @@ export default function NewScheduleScreen() {
       <Stack.Screen options={{ title: 'Add schedule' }} />
       <ThemedView style={styles.container}>
         <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.safeArea}>
-          <ScheduleForm values={values} onChange={setValues} error={error} warning={warning}>
+          <ScheduleForm
+            values={values}
+            onChange={setValues}
+            onRequestEnable={ensureScheduleEnableAllowed}
+            error={error}
+            warning={warning}
+          >
             <PrimaryButton
               label={saving ? 'Saving…' : 'Save schedule'}
               disabled={saving}
