@@ -12,9 +12,9 @@ Changing ringer mode needs native Android APIs, so **Expo Go is not enough**. Us
 
 ## Screens
 
-| Screen   | Purpose                                      |
-|----------|----------------------------------------------|
-| Home     | List of quiet schedules                      |
+| Screen   | Purpose                                       |
+| -------- | --------------------------------------------- |
+| Home     | List of quiet schedules                       |
 | Settings | Permissions, notifications toggle, appearance |
 
 ## Get started
