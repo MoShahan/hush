@@ -4,8 +4,8 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/empty-state';
+import { Fab } from '@/components/fab';
 import { GlobalPauseRow } from '@/components/global-pause-row';
-import { PrimaryButton } from '@/components/primary-button';
 import { ScheduleRow } from '@/components/schedule-row';
 import { StatusHeader } from '@/components/status-header';
 import { ThemedText } from '@/components/themed-text';
@@ -84,7 +84,7 @@ export default function HomeScreen() {
         )}
 
         {showList ? (
-          <PrimaryButton label="Add schedule" onPress={() => router.push('/schedule/new')} />
+          <Fab accessibilityLabel="Add schedule" onPress={() => router.push('/schedule/new')} />
         ) : null}
       </SafeAreaView>
     </ThemedView>
@@ -111,6 +111,7 @@ const styles = StyleSheet.create({
   list: {
     gap: Spacing.sm,
     paddingVertical: Spacing.sm,
+    paddingBottom: Spacing.xxxl + Spacing.xl,
     flexGrow: 1,
   },
 });

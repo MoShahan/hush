@@ -1,17 +1,11 @@
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
+import { DAY_LABELS } from '@/components/day-picker';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { QuietSchedule } from '@/types/schedule';
-
-const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const;
-
-function formatMinutes(total: number): string {
-  const hours = Math.floor(total / 60);
-  const minutes = total % 60;
-  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
-}
+import { formatMinutes } from '@/utils/time';
 
 type ScheduleRowProps = {
   schedule: QuietSchedule;

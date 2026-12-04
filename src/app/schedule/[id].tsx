@@ -1,69 +1,146 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/primary-button';
+import {
+  DEFAULT_SCHEDULE_FORM,
+  ScheduleForm,
+  type ScheduleFormValues,
+  validateScheduleForm,
+} from '@/components/schedule-form';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useSchedules } from '@/hooks/use-schedules';
-import type { QuietSchedule } from '@/types/schedule';
+
+function toFormValues(schedule: {
+  name: string;
+  startMinutes: number;
+  endMinutes: number;
+  days: number[];
+  mode: ScheduleFormValues['mode'];
+  enabled: boolean;
+}): ScheduleFormValues {
+  return {
+    name: schedule.name,
+    startMinutes: schedule.startMinutes,
+    endMinutes: schedule.endMinutes,
+    days: [...schedule.days],
+    mode: schedule.mode,
+    enabled: schedule.enabled,
+  };
+}
 
 export default function EditScheduleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getById, remove } = useSchedules();
-  const [schedule, setSchedule] = useState<QuietSchedule | null>(null);
+  const { getById, update, remove } = useSchedules();
+  const [values, setValues] = useState<ScheduleFormValues>(DEFAULT_SCHEDULE_FORM);
+  const [title, setTitle] = useState('Edit schedule');
   const [loading, setLoading] = useState(true);
+  const [missing, setMissing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let active = true;
     void (async () => {
       if (!id) {
-        setLoading(false);
+        if (active) {
+          setMissing(true);
+          setLoading(false);
+        }
         return;
       }
       const next = await getById(id);
-      if (active) {
-        setSchedule(next);
-        setLoading(false);
+      if (!active) {
+        return;
       }
+      if (!next) {
+        setMissing(true);
+        setLoading(false);
+        return;
+      }
+      setValues(toFormValues(next));
+      setTitle(next.name);
+      setLoading(false);
     })();
     return () => {
       active = false;
     };
   }, [getById, id]);
 
-  const handleDelete = async () => {
+  const handleSave = async () => {
     if (!id) {
       return;
     }
-    await remove(id);
-    router.back();
+    const validationError = validateScheduleForm(values);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+    try {
+      const patched = await update(id, {
+        name: values.name.trim(),
+        startMinutes: values.startMinutes,
+        endMinutes: values.endMinutes,
+        days: values.days,
+        mode: values.mode,
+        enabled: values.enabled,
+      });
+      if (!patched) {
+        setError('Schedule not found.');
+        return;
+      }
+      router.back();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save schedule.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = () => {
+    if (!id) {
+      return;
+    }
+    Alert.alert('Delete schedule?', 'This cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          void (async () => {
+            await remove(id);
+            router.back();
+          })();
+        },
+      },
+    ]);
   };
 
   return (
     <>
-      <Stack.Screen options={{ title: schedule?.name ?? 'Edit schedule' }} />
+      <Stack.Screen options={{ title }} />
       <ThemedView style={styles.container}>
         <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.safeArea}>
           {loading ? (
             <ThemedText themeColor="textSecondary">Loading…</ThemedText>
-          ) : schedule ? (
-            <>
-              <ThemedText type="headline">{schedule.name}</ThemedText>
-              <ThemedText themeColor="textSecondary" style={styles.body}>
-                Edit form will go here. Mode: {schedule.mode}. Enabled:{' '}
-                {schedule.enabled ? 'yes' : 'no'}.
-              </ThemedText>
-              <PrimaryButton
-                label="Delete schedule"
-                variant="danger"
-                onPress={() => void handleDelete()}
-              />
-            </>
-          ) : (
+          ) : missing ? (
             <ThemedText themeColor="textSecondary">Schedule not found.</ThemedText>
+          ) : (
+            <ScheduleForm values={values} onChange={setValues} error={error}>
+              <PrimaryButton
+                label={saving ? 'Saving…' : 'Save changes'}
+                disabled={saving}
+                onPress={() => void handleSave()}
+              />
+              <PrimaryButton label="Delete schedule" variant="danger" onPress={handleDelete} />
+            </ScheduleForm>
           )}
         </SafeAreaView>
       </ThemedView>
@@ -79,10 +156,5 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: Spacing.xl,
     paddingTop: Spacing.lg,
-    gap: Spacing.lg,
-  },
-  body: {
-    fontSize: 16,
-    lineHeight: 24,
   },
 });
