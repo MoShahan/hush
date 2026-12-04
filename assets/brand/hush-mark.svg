@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Hush">
+  <title>Hush</title>
+  <rect width="512" height="512" rx="112" fill="#1A1A1A"/>
+  <g fill="#F5F5F5">
+    <!-- Ear cups = H stems -->
+    <rect x="118" y="198" width="78" height="148" rx="30"/>
+    <rect x="316" y="198" width="78" height="148" rx="30"/>
+    <!-- H crossbar -->
+    <rect x="186" y="254" width="140" height="36" rx="18"/>
+  </g>
+  <g fill="none" stroke="#F5F5F5" stroke-linecap="round">
+    <!-- Headband -->
+    <path d="M156 214C156 128 356 128 356 214" stroke-width="34"/>
+    <!-- Quiet sound arcs -->
+    <path d="M414 238c16 16 16 52 0 68" stroke-width="16" opacity="0.95"/>
+    <path d="M444 214c28 28 28 76 0 104" stroke-width="14" opacity="0.55"/>
+    <path d="M472 192c40 38 40 102 0 140" stroke-width="12" opacity="0.3"/>
+  </g>
+</svg>

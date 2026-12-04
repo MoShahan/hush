@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BrandLogo } from '@/components/brand-logo';
 import { PermissionStepRow } from '@/components/permission-step-row';
 import { PrimaryButton } from '@/components/primary-button';
 import { ThemedText } from '@/components/themed-text';
@@ -81,10 +82,11 @@ export default function OnboardingScreen() {
             keyboardShouldPersistTaps="handled"
           >
             <View style={styles.hero}>
+              <BrandLogo size={64} />
               <ThemedText type="title">Welcome to Hush</ThemedText>
               <ThemedText themeColor="textSecondary" style={styles.subtitle}>
                 Quiet windows only work if Android lets Hush change sound mode and wake on time.
-                Grant these once — you can change them later in Settings.
+                Grant these once - you can change them later in Settings.
               </ThemedText>
             </View>
 

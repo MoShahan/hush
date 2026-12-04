@@ -3,8 +3,9 @@ import '@/global.css';
 import { Link, Stack } from 'expo-router';
 import { hideAsync, preventAutoHideAsync } from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { BrandLogo } from '@/components/brand-logo';
 import { ThemeSettingsSync } from '@/components/theme-settings-sync';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -48,6 +49,16 @@ function RootNavigator() {
         name="index"
         options={{
           title: 'Hush',
+          headerTitle: () => (
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}
+              accessibilityRole="header"
+              accessibilityLabel="Hush"
+            >
+              <BrandLogo size={28} />
+              <ThemedText type="headline">Hush</ThemedText>
+            </View>
+          ),
           headerRight: () => (
             <Link href="/settings" asChild>
               <Pressable

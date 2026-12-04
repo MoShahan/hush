@@ -51,9 +51,20 @@ agents/           Tool-agnostic agent guidance (AGENTS, SKILLS, RULES)
 website/          Static marketing landing page (GitHub Pages)
 ```
 
+## Brand
+
+Logo mark: headphones forming an **H**, with fading quiet sound arcs.
+
+| Asset                       | Path                                                         |
+| --------------------------- | ------------------------------------------------------------ |
+| SVG mark                    | [`assets/brand/hush-mark.svg`](./assets/brand/hush-mark.svg) |
+| App icon                    | [`assets/images/icon.png`](./assets/images/icon.png)         |
+| Adaptive / splash / favicon | under [`assets/images/`](./assets/images/)                   |
+| Website favicon + logos     | under [`website/images/`](./website/images/)                 |
+
 ## Marketing website
 
-Static landing page in [`website/`](./website/) — HTML/CSS/JS, no app build step.
+Static landing page in [`website/`](./website/) - HTML/CSS/JS, no app build step.
 
 **Live:** [https://MoShahan.github.io/hush/](https://MoShahan.github.io/hush/)
 

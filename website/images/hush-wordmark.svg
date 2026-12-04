@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Hush">
+  <title>Hush</title>
+  <g transform="translate(8,8) scale(0.28)">
+    <g fill="none" stroke="#F5F5F5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M156 214 C156 128 356 128 356 214" stroke-width="34"/>
+      <rect x="118" y="198" width="78" height="148" rx="30" fill="#F5F5F5" stroke="none"/>
+      <rect x="316" y="198" width="78" height="148" rx="30" fill="#F5F5F5" stroke="none"/>
+      <path d="M196 272 H316" stroke-width="36"/>
+      <path d="M412 236 C430 256 430 288 412 308" stroke-width="18" opacity="0.95"/>
+      <path d="M444 214 C474 246 474 298 444 330" stroke-width="16" opacity="0.55"/>
+      <path d="M474 192 C516 236 516 308 474 352" stroke-width="14" opacity="0.28"/>
+    </g>
+  </g>
+  <text
+    x="188"
+    y="108"
+    fill="#F5F5F5"
+    font-family="Space Grotesk, Outfit, Segoe UI, sans-serif"
+    font-size="92"
+    font-weight="700"
+    letter-spacing="-4"
+  >Hush</text>
+</svg>
