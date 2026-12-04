@@ -1,3 +1,8 @@
+/**
+ * Display helpers for schedule times (lists, forms, overnight hints).
+ * Minutes-from-midnight formatting only - schedule math lives in `services/schedule`.
+ */
+
 import { isOvernight } from '@/services/schedule';
 
 const MINUTES_PER_DAY = 24 * 60;

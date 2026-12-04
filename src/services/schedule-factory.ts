@@ -1,3 +1,8 @@
+/**
+ * Create / update QuietSchedule records with normalized minutes and days.
+ * Assigns ids and timestamps; does not persist (stores own that).
+ */
+
 import type { QuietSchedule, QuietScheduleInput, QuietScheduleUpdate } from '@/types/schedule';
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -6,6 +11,7 @@ function createId(): string {
   return `sch_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/** Clamp to 0-1439 minutes from midnight. */
 export function clampMinutes(value: number): number {
   if (!Number.isFinite(value)) {
     return 0;
@@ -14,11 +20,13 @@ export function clampMinutes(value: number): number {
   return ((rounded % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
 }
 
+/** Unique sorted weekdays in 0-6. */
 export function normalizeDays(days: number[]): number[] {
   const unique = [...new Set(days.filter((day) => day >= 0 && day <= 6))];
   return unique.sort((a, b) => a - b);
 }
 
+/** Build a new schedule entity from form input. */
 export function createQuietSchedule(input: QuietScheduleInput, now = Date.now()): QuietSchedule {
   return {
     id: createId(),
@@ -33,6 +41,7 @@ export function createQuietSchedule(input: QuietScheduleInput, now = Date.now())
   };
 }
 
+/** Apply a partial update; preserves id/createdAt. */
 export function updateQuietSchedule(
   schedule: QuietSchedule,
   update: QuietScheduleUpdate,

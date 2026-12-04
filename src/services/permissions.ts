@@ -1,3 +1,8 @@
+/**
+ * Android permission helpers for Hush Settings / onboarding.
+ * Covers notification channel + permission, DND deep links, exact alarms, and battery settings.
+ */
+
 import Constants from 'expo-constants';
 import * as IntentLauncher from 'expo-intent-launcher';
 import * as Linking from 'expo-linking';
@@ -11,6 +16,7 @@ import {
 } from 'expo-notifications';
 import { Platform } from 'react-native';
 
+/** Outcome of a permission request or settings deep-link attempt. */
 export type PermissionActionResult = 'granted' | 'opened' | 'unsupported' | 'error';
 
 function androidPackageName(): string | undefined {
@@ -86,6 +92,7 @@ export async function openDndAccessSettings(): Promise<PermissionActionResult> {
   }
 }
 
+/** Whether Android exact-alarm permission is currently granted (false off Android). */
 export async function getExactAlarmPermissionGranted(): Promise<boolean> {
   if (Platform.OS !== 'android') {
     return false;

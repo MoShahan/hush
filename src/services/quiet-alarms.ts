@@ -1,3 +1,9 @@
+/**
+ * JS orchestration for exact quiet alarms.
+ * Syncs AlarmManager registrations when schedules/settings change, and reconciles
+ * ringer + runtime state on launch when an alarm may have fired while JS was dead.
+ */
+
 import { buildAlarmPlan, schedulesSnapshotJson } from '@/services/alarm-plan';
 import { applyQuietMode, endQuietMode } from '@/services/quiet-session';
 import {
@@ -96,12 +102,14 @@ export async function reconcileQuietSession(now = new Date()): Promise<void> {
       }
 
       if (runtime.activeScheduleId == null) {
+        // Catch up without notifying - the native alarm path (or user) already handled UX.
         await applyQuietMode(scheduleId, active.mode, { notify: false });
       } else {
         const current = await getRingerMode();
         if (current !== active.mode) {
           await setRingerMode(active.mode);
         }
+        // Point runtime at a winning schedule id when overlap membership changed.
         if (runtime.activeScheduleId !== scheduleId) {
           await applyQuietMode(scheduleId, active.mode, { notify: false });
         }

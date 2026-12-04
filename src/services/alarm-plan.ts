@@ -1,3 +1,9 @@
+/**
+ * Builds the exact AlarmManager plan from schedules + settings.
+ * Each planned fire carries the desired ringer after that transition (most-quiet-wins),
+ * or null to restore the previous ringer when no window remains.
+ */
+
 import { getNextOccurrence, resolveActiveQuietMode } from '@/services/schedule';
 import type { QuietMode, QuietSchedule } from '@/types/schedule';
 
@@ -13,7 +19,7 @@ export type PlannedAlarm = {
 };
 
 /**
- * Stable Android PendingIntent request code — must match
+ * Stable Android PendingIntent request code - must match
  * `QuietScheduleEvaluator.alarmRequestCode` in the native module.
  */
 export function alarmRequestCode(scheduleId: string, kind: AlarmKind): number {
@@ -47,6 +53,8 @@ export function buildAlarmPlan(
         continue;
       }
 
+      // Resolve mode at the fire instant so overlapping windows keep most-quiet-wins.
+      // At an exclusive end boundary the ending schedule is inactive, so targetMode may be null.
       const active = resolveActiveQuietMode(schedules, occurrence.at);
       plan.push({
         requestCode: alarmRequestCode(schedule.id, kind),
@@ -75,7 +83,7 @@ export function schedulesSnapshotJson(schedules: QuietSchedule[]): string {
   );
 }
 
-/** Java `String.hashCode` — kept in sync with Kotlin `String.hashCode()`. */
+/** Java `String.hashCode` - kept in sync with Kotlin `String.hashCode()`. */
 function javaStringHash(value: string): number {
   let hash = 0;
   for (let i = 0; i < value.length; i += 1) {

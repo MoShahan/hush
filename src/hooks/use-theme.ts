@@ -5,6 +5,7 @@
 
 import { useThemeColors } from '@/providers/theme-provider';
 
+/** Current palette tokens for styling screens and components. */
 export function useTheme() {
   return useThemeColors();
 }

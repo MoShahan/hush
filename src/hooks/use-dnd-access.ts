@@ -1,3 +1,9 @@
+/**
+ * Do Not Disturb access state for Home banner / Settings.
+ * `blocked` is true when schedules must not be enabled (no module or no DND grant).
+ * Call `refresh` on screen focus; does not auto-refresh on mount (avoids setState-in-effect lint).
+ */
+
 import { useCallback, useState } from 'react';
 
 import { getScheduleEnableBlock } from '@/services/dnd-gate';

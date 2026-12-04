@@ -1,3 +1,8 @@
+/**
+ * Local quiet-status notifications (start/end copy, foreground handler, tap routing).
+ * Honors `notifyOnQuietChange` and notification permission; uses the low-noise channel.
+ */
+
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
@@ -5,6 +10,7 @@ import { ensureQuietStatusChannel, getNotificationPermissionGranted } from '@/se
 import { loadSettings } from '@/stores/settings-store';
 import type { QuietMode } from '@/types/schedule';
 
+/** Notification `data.hushOpen` value that should navigate to Home. */
 export const QUIET_NOTIFICATION_DATA_OPEN = 'home';
 
 /** Foreground presentation: visible, but no sound/badge spam. */
@@ -19,10 +25,12 @@ export function configureQuietNotificationHandler(): void {
   });
 }
 
+/** Body copy when a quiet window starts. */
 export function quietStartedBody(mode: QuietMode): string {
   return mode === 'vibrate' ? 'Hush put your phone on vibrate' : 'Hush put your phone on silent';
 }
 
+/** Body copy when quiet ends and sound is restored. */
 export function quietEndedBody(): string {
   return 'Hush turned sound back on';
 }

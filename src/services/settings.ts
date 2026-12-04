@@ -1,3 +1,8 @@
+/**
+ * Merge helpers for AppSettings and RuntimeState.
+ * Fills defaults and rejects invalid theme values from storage.
+ */
+
 import type { ThemePreference } from '@/constants/theme';
 import {
   DEFAULT_APP_SETTINGS,
@@ -8,6 +13,7 @@ import {
 
 const THEME_PREFERENCES: ThemePreference[] = ['system', 'light', 'dark'];
 
+/** Normalize a partial/settings blob into a full AppSettings object. */
 export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSettings {
   const theme =
     partial?.theme && THEME_PREFERENCES.includes(partial.theme)
@@ -23,6 +29,7 @@ export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSett
   };
 }
 
+/** Normalize runtime persistence (active schedule + previous ringer). */
 export function mergeRuntimeState(partial?: Partial<RuntimeState> | null): RuntimeState {
   return {
     previousRingerMode:

@@ -1,3 +1,8 @@
+/**
+ * Subscribes to quiet-status notification taps and routes to Home.
+ * Mount once near the root navigator.
+ */
+
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect } from 'react';

@@ -1,3 +1,9 @@
+/**
+ * Typed JS wrapper around the local `hush-ringer` Expo Module.
+ * Exposes ringer get/set, DND helpers, and AlarmManager schedule APIs.
+ * Returns null / throws `RingerUnavailableError` outside an Android dev/production build.
+ */
+
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
@@ -56,10 +62,12 @@ export class InvalidRingerModeError extends Error {
   }
 }
 
+/** Type guard for `'normal' | 'vibrate' | 'silent'`. */
 export function isRingerMode(value: string): value is RingerMode {
   return (RINGER_MODES as readonly string[]).includes(value);
 }
 
+/** Parse a ringer mode string or throw `InvalidRingerModeError`. */
 export function assertRingerMode(mode: string): RingerMode {
   if (!isRingerMode(mode)) {
     throw new InvalidRingerModeError(mode);
@@ -87,17 +95,20 @@ function requireNative(): HushRingerNativeModule {
   return native;
 }
 
+/** Current system ringer mode from AudioManager. */
 export async function getRingerMode(): Promise<RingerMode> {
   const mode = await requireNative().getRingerMode();
   return assertRingerMode(mode);
 }
 
+/** Set system ringer mode (requires DND access for silent). */
 export async function setRingerMode(mode: RingerMode): Promise<RingerMode> {
   const next = assertRingerMode(mode);
   const applied = await requireNative().setRingerMode(next);
   return assertRingerMode(applied);
 }
 
+/** Whether notification policy / DND access is granted. */
 export async function checkDndAccess(): Promise<boolean> {
   return requireNative().checkDndAccess();
 }
@@ -119,6 +130,7 @@ export async function ensureDndAccess(): Promise<boolean> {
   return checkDndAccess();
 }
 
+/** Android 12+ exact-alarm permission (false when module missing). */
 export async function canScheduleExactAlarms(): Promise<boolean> {
   const native = getNativeModule();
   if (!native?.canScheduleExactAlarms) {
@@ -127,6 +139,7 @@ export async function canScheduleExactAlarms(): Promise<boolean> {
   return native.canScheduleExactAlarms();
 }
 
+/** Replace all Hush exact alarms and persist schedule snapshot + flags for boot. */
 export async function replaceExactAlarms(
   alarms: ExactAlarmInput[],
   meta: ExactAlarmReplaceMeta
@@ -134,6 +147,7 @@ export async function replaceExactAlarms(
   return requireNative().replaceExactAlarms(alarms, meta);
 }
 
+/** Cancel every Hush-owned exact alarm (no-op when module missing). */
 export async function cancelAllExactAlarms(): Promise<void> {
   const native = getNativeModule();
   if (!native?.cancelAllExactAlarms) {
@@ -142,6 +156,7 @@ export async function cancelAllExactAlarms(): Promise<void> {
   await native.cancelAllExactAlarms();
 }
 
+/** Write previous-ringer / active-schedule into native SharedPreferences. */
 export async function updateSchedulerRuntime(state: SchedulerRuntimeInput): Promise<void> {
   const native = getNativeModule();
   if (!native?.updateSchedulerRuntime) {
@@ -150,6 +165,7 @@ export async function updateSchedulerRuntime(state: SchedulerRuntimeInput): Prom
   await native.updateSchedulerRuntime(state);
 }
 
+/** Read native runtime after AlarmManager may have updated it while JS was dead. */
 export async function getSchedulerRuntime(): Promise<SchedulerRuntimeInput | null> {
   const native = getNativeModule();
   if (!native?.getSchedulerRuntime) {

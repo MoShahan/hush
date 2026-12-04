@@ -1,3 +1,9 @@
+/**
+ * Pure schedule math for Hush quiet windows.
+ * Owns overnight ranges, next start/end occurrence, overlap detection, and most-quiet-wins.
+ * No I/O - used by UI status, alarm planning, and the Kotlin evaluator (keep behavior aligned).
+ */
+
 import type { QuietMode, QuietSchedule, RingerMode } from '@/types/schedule';
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -9,6 +15,7 @@ const QUIET_RANK: Record<RingerMode, number> = {
   silent: 2,
 };
 
+/** True when the window crosses midnight (`endMinutes <= startMinutes`, including all-day). */
 export function isOvernight(startMinutes: number, endMinutes: number): boolean {
   return endMinutes <= startMinutes;
 }
@@ -29,10 +36,12 @@ export function isWithinTimeRange(
   return minuteOfDay >= startMinutes && minuteOfDay < endMinutes;
 }
 
+/** Minutes from local midnight (0-1439). */
 export function getMinuteOfDay(date: Date): number {
   return date.getHours() * 60 + date.getMinutes();
 }
 
+/** JS weekday: 0 = Sunday … 6 = Saturday. */
 export function getWeekday(date: Date): number {
   return date.getDay();
 }
@@ -94,6 +103,7 @@ export function getNextOccurrence(
   const targetMinutes = type === 'start' ? schedule.startMinutes : schedule.endMinutes;
   const overnight = isOvernight(schedule.startMinutes, schedule.endMinutes);
 
+  // Scan up to a week ahead so weekly day sets always find a match.
   for (let offset = 0; offset < 8; offset += 1) {
     const candidateDay = addDays(from, offset);
     const weekday = getWeekday(candidateDay);
@@ -103,7 +113,7 @@ export function getNextOccurrence(
         continue;
       }
     } else if (overnight) {
-      // End falls on the calendar day after the start day.
+      // End is on the calendar day after the start day (e.g. Mon 22:00 -> Tue 06:00).
       const startWeekday = (weekday + 6) % 7;
       if (!schedule.days.includes(startWeekday)) {
         continue;
@@ -113,6 +123,7 @@ export function getNextOccurrence(
     }
 
     const at = withTime(candidateDay, targetMinutes);
+    // Half-open windows: allow a fire exactly at `from` (e.g. reconcile at start).
     if (at.getTime() >= from.getTime()) {
       return { scheduleId: schedule.id, type, at };
     }
@@ -121,6 +132,7 @@ export function getNextOccurrence(
   return null;
 }
 
+/** Pick silent over vibrate when multiple quiet modes compete. */
 export function pickMostQuietMode(modes: QuietMode[]): QuietMode | null {
   if (modes.length === 0) {
     return null;

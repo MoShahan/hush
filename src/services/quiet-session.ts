@@ -1,3 +1,9 @@
+/**
+ * Apply / end quiet ringer sessions from JS.
+ * Persists `previousRingerMode` + `activeScheduleId` to AsyncStorage and native prefs
+ * so AlarmManager receivers and launch reconcile stay aligned.
+ */
+
 import { notifyQuietEnded, notifyQuietStarted } from '@/services/quiet-notifications';
 import {
   checkDndAccess,
@@ -10,6 +16,7 @@ import { loadRuntimeState, loadSettings, patchRuntimeState } from '@/stores/sett
 import type { QuietMode, RingerMode } from '@/types/schedule';
 import type { RuntimeState } from '@/types/settings';
 
+/** Mirror runtime into native SharedPreferences for boot / alarm receivers. */
 async function persistRuntimeEverywhere(runtime: RuntimeState): Promise<void> {
   await updateSchedulerRuntime({
     previousRingerMode: runtime.previousRingerMode,

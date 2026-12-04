@@ -1,3 +1,9 @@
+/**
+ * UI gate before enabling a quiet schedule.
+ * Blocks when the ringer module is missing (Expo Go) or DND access is not granted,
+ * and shows actionable alerts with deep links when possible.
+ */
+
 import { Alert } from 'react-native';
 
 import {

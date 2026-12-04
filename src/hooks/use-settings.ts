@@ -1,9 +1,15 @@
+/**
+ * App settings state (global pause, notify toggle, theme, onboarding).
+ * Resyncs exact alarms when global pause / restore / notify flags change.
+ */
+
 import { useCallback, useEffect, useState } from 'react';
 
 import { syncQuietAlarms } from '@/services/quiet-alarms';
 import { loadSettings, patchSettings } from '@/stores/settings-store';
 import { DEFAULT_APP_SETTINGS, type AppSettings } from '@/types/settings';
 
+/** Settings state + patch helper; resyncs alarms when quiet-related flags change. */
 export function useSettings() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
   const [loading, setLoading] = useState(true);

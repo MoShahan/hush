@@ -1,3 +1,8 @@
+/**
+ * Home header status copy derived from schedules + global pause.
+ * Pure function - no I/O; callers pass current time for testability.
+ */
+
 import { getNextOccurrence, resolveActiveQuietMode } from '@/services/schedule';
 import type { QuietSchedule } from '@/types/schedule';
 

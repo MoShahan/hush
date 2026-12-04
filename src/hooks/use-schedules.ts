@@ -1,3 +1,8 @@
+/**
+ * React state + CRUD for quiet schedules.
+ * Loads from AsyncStorage on mount; create/update/remove also resync AlarmManager.
+ */
+
 import { useCallback, useEffect, useState } from 'react';
 
 import { syncQuietAlarms } from '@/services/quiet-alarms';
@@ -18,6 +23,7 @@ async function rescheduleAlarms(): Promise<void> {
   }
 }
 
+/** Schedules list + CRUD; keeps AlarmManager in sync after mutations. */
 export function useSchedules() {
   const [schedules, setSchedules] = useState<QuietSchedule[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,6 +55,7 @@ export function useSchedules() {
     };
   }, []);
 
+  /** Reload schedules from storage. */
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);

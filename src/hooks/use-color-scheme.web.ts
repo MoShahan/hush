@@ -1,6 +1,10 @@
+/**
+ * Web entry for effective light/dark scheme (same as native via ThemeProvider).
+ */
+
 import { useThemeContext } from '@/providers/theme-provider';
 
-/** Effective color scheme after applying user preference (system / light / dark). */
+/** Returns `'light'` or `'dark'` for the active appearance. */
 export function useColorScheme() {
   return useThemeContext().colorScheme;
 }

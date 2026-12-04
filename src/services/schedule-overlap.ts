@@ -1,3 +1,8 @@
+/**
+ * Schedule form overlap helpers.
+ * Wraps `schedulesOverlap` for draft/edit candidates and formats user-facing warnings.
+ */
+
 import { schedulesOverlap } from '@/services/schedule';
 import type { QuietSchedule } from '@/types/schedule';
 
