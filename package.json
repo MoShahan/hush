@@ -69,7 +69,9 @@
       "**/?(*.)+(spec|test).[jt]s?(x)"
     ],
     "moduleNameMapper": {
-      "^@/(.*)$": "<rootDir>/src/$1"
+      "^@/(.*)$": "<rootDir>/src/$1",
+      "^hush-ringer$": "<rootDir>/modules/hush-ringer/index.ts",
+      "^hush-ringer/(.*)$": "<rootDir>/modules/hush-ringer/$1"
     },
     "collectCoverageFrom": [
       "src/**/*.{ts,tsx}",
