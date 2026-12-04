@@ -50,6 +50,7 @@ export default function SettingsScreen() {
                   value={settings.restorePreviousMode}
                   onChange={(restorePreviousMode) => patch({ restorePreviousMode })}
                   accessibilityLabel="Restore previous sound mode"
+                  accessibilityHint="When a quiet window ends, put the ringer back how it was"
                 />
                 <SettingsToggleRow
                   title="Notify on quiet change"
@@ -57,6 +58,7 @@ export default function SettingsScreen() {
                   value={settings.notifyOnQuietChange}
                   onChange={(notifyOnQuietChange) => patch({ notifyOnQuietChange })}
                   accessibilityLabel="Notify when quiet starts or ends"
+                  accessibilityHint="Shows a local notification when quiet starts or ends"
                 />
               </>
             )}

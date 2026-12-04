@@ -76,6 +76,8 @@ export default function NewScheduleScreen() {
             <PrimaryButton
               label={saving ? 'Saving…' : 'Save schedule'}
               disabled={saving}
+              accessibilityLabel="Save schedule"
+              accessibilityHint="Creates this quiet schedule"
               onPress={() => void handleSave()}
             />
           </ScheduleForm>

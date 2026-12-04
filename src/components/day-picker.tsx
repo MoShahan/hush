@@ -47,6 +47,9 @@ export function DayPicker({ days, onChange }: DayPickerProps) {
               accessibilityRole="button"
               accessibilityState={{ selected }}
               accessibilityLabel={DAY_NAMES[index]}
+              accessibilityHint={
+                selected ? 'Selected. Double tap to remove this day' : 'Double tap to add this day'
+              }
               onPress={() => toggle(index)}
               style={({ pressed }) => [
                 styles.chip,

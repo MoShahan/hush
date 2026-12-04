@@ -11,6 +11,7 @@ type SettingsToggleRowProps = {
   value: boolean;
   onChange: (value: boolean) => void;
   accessibilityLabel?: string;
+  accessibilityHint?: string;
 };
 
 export function SettingsToggleRow({
@@ -19,8 +20,10 @@ export function SettingsToggleRow({
   value,
   onChange,
   accessibilityLabel,
+  accessibilityHint,
 }: SettingsToggleRowProps) {
   const theme = useTheme();
+  const label = accessibilityLabel ?? title;
 
   return (
     <View
@@ -32,14 +35,21 @@ export function SettingsToggleRow({
         },
       ]}
     >
-      <View style={styles.copy}>
+      <View
+        style={styles.copy}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         <ThemedText type="headline">{title}</ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.caption}>
           {description}
         </ThemedText>
       </View>
       <Switch
-        accessibilityLabel={accessibilityLabel ?? title}
+        accessibilityRole="switch"
+        accessibilityLabel={label}
+        accessibilityHint={accessibilityHint ?? description}
+        accessibilityState={{ checked: value }}
         value={value}
         onValueChange={(next) => {
           hapticSelection();

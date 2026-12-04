@@ -25,6 +25,8 @@ export function Fab({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint="Creates a new quiet schedule"
+      accessibilityState={{ disabled: Boolean(disabled) }}
       disabled={disabled}
       onPress={(event) => {
         if (disabled) {

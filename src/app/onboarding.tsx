@@ -127,10 +127,17 @@ export default function OnboardingScreen() {
             />
 
             <View style={styles.actions}>
-              <PrimaryButton label="Continue to Hush" onPress={() => void finish(false)} />
+              <PrimaryButton
+                label="Continue to Hush"
+                accessibilityLabel="Continue to Hush"
+                accessibilityHint="Finishes onboarding and opens Home"
+                onPress={() => void finish(false)}
+              />
               <PrimaryButton
                 label="Add first schedule"
                 variant="ghost"
+                accessibilityLabel="Add first schedule"
+                accessibilityHint="Finishes onboarding and opens the add schedule screen"
                 onPress={() => void finish(true)}
               />
             </View>

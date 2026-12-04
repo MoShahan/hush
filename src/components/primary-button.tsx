@@ -16,6 +16,9 @@ export function PrimaryButton({
   disabled,
   style,
   onPress,
+  accessibilityLabel,
+  accessibilityHint,
+  accessibilityState,
   ...rest
 }: PrimaryButtonProps) {
   const theme = useTheme();
@@ -27,7 +30,11 @@ export function PrimaryButton({
 
   return (
     <Pressable
+      {...rest}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: Boolean(disabled), ...accessibilityState }}
       disabled={disabled}
       onPress={(event) => {
         if (disabled) {
@@ -49,9 +56,13 @@ export function PrimaryButton({
         },
         typeof style === 'function' ? style(state) : style,
       ]}
-      {...rest}
     >
-      <ThemedText type="default" themeColor={textColor}>
+      <ThemedText
+        type="default"
+        themeColor={textColor}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         {label}
       </ThemedText>
     </Pressable>

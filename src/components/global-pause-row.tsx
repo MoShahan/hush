@@ -25,7 +25,11 @@ export function GlobalPauseRow({ enabled, onChange }: GlobalPauseRowProps) {
         },
       ]}
     >
-      <View style={styles.copy}>
+      <View
+        style={styles.copy}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         <ThemedText type="headline">{paused ? 'Schedules paused' : 'Schedules active'}</ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.caption}>
           {paused
@@ -34,7 +38,10 @@ export function GlobalPauseRow({ enabled, onChange }: GlobalPauseRowProps) {
         </ThemedText>
       </View>
       <Switch
-        accessibilityLabel={paused ? 'Resume schedules' : 'Pause all schedules'}
+        accessibilityRole="switch"
+        accessibilityLabel="Schedules active"
+        accessibilityHint="When off, all quiet schedules are paused"
+        accessibilityState={{ checked: enabled }}
         value={enabled}
         onValueChange={(next) => {
           hapticSelection();

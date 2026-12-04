@@ -27,7 +27,7 @@ export function ModeSegment({ mode, onChange }: ModeSegmentProps) {
         values={[...MODE_VALUES]}
         selectedIndex={selectedIndex}
         tintColor={theme.accent}
-        accessibilityLabel="Quiet mode"
+        accessibilityLabel="Quiet mode, Silent or Vibrate"
         onChange={(event) => {
           hapticSelection();
           const index = event.nativeEvent.selectedSegmentIndex;

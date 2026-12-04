@@ -27,6 +27,8 @@ export function TimeField({ label, minutes, onChange }: TimeFieldProps) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label} ${formatMinutes(minutes)}`}
+        accessibilityHint="Opens the time picker"
+        accessibilityState={{ expanded: open }}
         onPress={() => {
           hapticSelection();
           setOpen((current) => !current);

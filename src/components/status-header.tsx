@@ -17,6 +17,9 @@ export function StatusHeader({ isQuiet, detail }: StatusHeaderProps) {
   return (
     <View style={styles.container}>
       <View
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={detail ? `${statusLabel}. ${detail}` : statusLabel}
         style={[
           styles.chip,
           {
@@ -27,13 +30,25 @@ export function StatusHeader({ isQuiet, detail }: StatusHeaderProps) {
       >
         <View
           style={[styles.dot, { backgroundColor: isQuiet ? theme.accent : theme.textSecondary }]}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
         />
-        <ThemedText themeColor={isQuiet ? 'accent' : 'textSecondary'} style={styles.chipLabel}>
+        <ThemedText
+          themeColor={isQuiet ? 'accent' : 'textSecondary'}
+          style={styles.chipLabel}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
           {statusLabel}
         </ThemedText>
       </View>
       {detail ? (
-        <ThemedText themeColor="textSecondary" style={styles.detail}>
+        <ThemedText
+          themeColor="textSecondary"
+          style={styles.detail}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
           {detail}
         </ThemedText>
       ) : null}

@@ -38,7 +38,7 @@ export function AppearanceControl({ value, onChange }: AppearanceControlProps) {
         values={[...APPEARANCE_VALUES]}
         selectedIndex={selectedIndex}
         tintColor={theme.accent}
-        accessibilityLabel="Appearance"
+        accessibilityLabel="Appearance, system light or dark"
         onChange={(event) => {
           hapticSelection();
           const index = event.nativeEvent.selectedSegmentIndex;

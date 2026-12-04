@@ -45,7 +45,13 @@ export function EmptyState({
         {message}
       </ThemedText>
       {actionLabel && onAction ? (
-        <PrimaryButton label={actionLabel} onPress={onAction} style={styles.action} />
+        <PrimaryButton
+          label={actionLabel}
+          onPress={onAction}
+          style={styles.action}
+          accessibilityLabel={actionLabel}
+          accessibilityHint={title}
+        />
       ) : null}
     </View>
   );

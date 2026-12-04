@@ -162,9 +162,17 @@ export default function EditScheduleScreen() {
               <PrimaryButton
                 label={saving ? 'Saving…' : 'Save changes'}
                 disabled={saving}
+                accessibilityLabel="Save changes"
+                accessibilityHint="Updates this quiet schedule"
                 onPress={() => void handleSave()}
               />
-              <PrimaryButton label="Delete schedule" variant="danger" onPress={handleDelete} />
+              <PrimaryButton
+                label="Delete schedule"
+                variant="danger"
+                accessibilityLabel="Delete schedule"
+                accessibilityHint="Removes this quiet schedule permanently"
+                onPress={handleDelete}
+              />
             </ScheduleForm>
           )}
         </SafeAreaView>

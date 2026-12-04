@@ -20,32 +20,52 @@ export function ScheduleRow({ schedule, onPress, onToggleEnabled }: ScheduleRowP
   const overnight = isOvernight(schedule.startMinutes, schedule.endMinutes);
   const rangeLabel =
     schedule.startMinutes === schedule.endMinutes ? 'All day' : overnight ? 'Overnight' : null;
+  const timeRange = `${formatMinutes(schedule.startMinutes)} to ${formatMinutes(schedule.endMinutes)}`;
+  const editLabel = `Edit ${schedule.name}, ${timeRange}, ${schedule.mode}${
+    rangeLabel ? `, ${rangeLabel}` : ''
+  }`;
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => {
-        hapticLight();
-        onPress?.();
-      }}
-      style={({ pressed }) => [
+    <View
+      style={[
         styles.row,
         {
           backgroundColor: theme.surface,
           borderColor: theme.border,
-          opacity: pressed ? 0.85 : 1,
         },
       ]}
     >
-      <View style={styles.copy}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={editLabel}
+        accessibilityHint="Opens the edit schedule screen"
+        onPress={() => {
+          hapticLight();
+          onPress?.();
+        }}
+        style={({ pressed }) => [styles.copy, { opacity: pressed ? 0.85 : 1 }]}
+      >
         <ThemedText type="headline">{schedule.name}</ThemedText>
-        <ThemedText type="time">
+        <ThemedText
+          type="time"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
           {formatMinutes(schedule.startMinutes)} – {formatMinutes(schedule.endMinutes)}
         </ThemedText>
-        <ThemedText themeColor="textSecondary" style={styles.meta}>
+        <ThemedText
+          themeColor="textSecondary"
+          style={styles.meta}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
           {rangeLabel ? `${rangeLabel} · ${schedule.mode}` : schedule.mode}
         </ThemedText>
-        <View style={styles.days}>
+        <View
+          style={styles.days}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
           {DAY_LABELS.map((label, index) => {
             const active = schedule.days.includes(index);
             return (
@@ -59,10 +79,13 @@ export function ScheduleRow({ schedule, onPress, onToggleEnabled }: ScheduleRowP
             );
           })}
         </View>
-      </View>
+      </Pressable>
       {onToggleEnabled ? (
         <Switch
-          accessibilityLabel={`Enable ${schedule.name}`}
+          accessibilityRole="switch"
+          accessibilityLabel={`${schedule.name} enabled`}
+          accessibilityHint="Turns this quiet schedule on or off"
+          accessibilityState={{ checked: schedule.enabled }}
           value={schedule.enabled}
           onValueChange={(enabled) => {
             hapticSelection();
@@ -72,7 +95,7 @@ export function ScheduleRow({ schedule, onPress, onToggleEnabled }: ScheduleRowP
           thumbColor={schedule.enabled ? theme.accent : theme.surfaceMuted}
         />
       ) : null}
-    </Pressable>
+    </View>
   );
 }
 

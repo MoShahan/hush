@@ -131,7 +131,10 @@ export function ScheduleForm({ values, onChange, error, warning, children }: Sch
           </ThemedText>
         </View>
         <Switch
-          accessibilityLabel="Enable schedule"
+          accessibilityRole="switch"
+          accessibilityLabel="Schedule enabled"
+          accessibilityHint="Turn off to keep this schedule without muting"
+          accessibilityState={{ checked: values.enabled }}
           value={values.enabled}
           onValueChange={(enabled) => {
             hapticSelection();
