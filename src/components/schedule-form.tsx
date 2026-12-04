@@ -8,6 +8,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isOvernight } from '@/services/schedule';
 import type { QuietMode } from '@/types/schedule';
+import { hapticSelection } from '@/utils/haptics';
 import { overnightRangeHint } from '@/utils/time';
 
 import type { ReactNode } from 'react';
@@ -132,7 +133,10 @@ export function ScheduleForm({ values, onChange, error, warning, children }: Sch
         <Switch
           accessibilityLabel="Enable schedule"
           value={values.enabled}
-          onValueChange={(enabled) => patch({ enabled })}
+          onValueChange={(enabled) => {
+            hapticSelection();
+            patch({ enabled });
+          }}
           trackColor={{ false: theme.border, true: theme.accentMuted }}
           thumbColor={values.enabled ? theme.accent : theme.surfaceMuted}
         />

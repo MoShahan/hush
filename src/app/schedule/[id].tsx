@@ -15,6 +15,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useSchedules } from '@/hooks/use-schedules';
 import { findOverlappingSchedules, formatOverlapWarning } from '@/services/schedule-overlap';
+import { hapticError, hapticSuccess, hapticWarning } from '@/utils/haptics';
 
 function toFormValues(schedule: {
   name: string;
@@ -95,6 +96,7 @@ export default function EditScheduleScreen() {
     }
     const validationError = validateScheduleForm(values);
     if (validationError) {
+      hapticError();
       setError(validationError);
       return;
     }
@@ -111,11 +113,14 @@ export default function EditScheduleScreen() {
         enabled: values.enabled,
       });
       if (!patched) {
+        hapticError();
         setError('Schedule not found.');
         return;
       }
+      hapticSuccess();
       router.back();
     } catch (err) {
+      hapticError();
       setError(err instanceof Error ? err.message : 'Could not save schedule.');
     } finally {
       setSaving(false);
@@ -126,6 +131,7 @@ export default function EditScheduleScreen() {
     if (!id) {
       return;
     }
+    hapticWarning();
     Alert.alert('Delete schedule?', 'This cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -134,6 +140,7 @@ export default function EditScheduleScreen() {
         onPress: () => {
           void (async () => {
             await remove(id);
+            hapticSuccess();
             router.back();
           })();
         },

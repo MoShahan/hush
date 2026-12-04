@@ -161,9 +161,10 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 16,
     lineHeight: 24,
+    maxWidth: 420,
   },
   actions: {
     gap: Spacing.sm,
-    marginTop: Spacing.lg,
+    marginTop: Spacing.xl,
   },
 });

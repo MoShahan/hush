@@ -5,6 +5,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { QuietMode } from '@/types/schedule';
+import { hapticSelection } from '@/utils/haptics';
 
 const MODE_VALUES = ['Silent', 'Vibrate'] as const;
 
@@ -28,6 +29,7 @@ export function ModeSegment({ mode, onChange }: ModeSegmentProps) {
         tintColor={theme.accent}
         accessibilityLabel="Quiet mode"
         onChange={(event) => {
+          hapticSelection();
           const index = event.nativeEvent.selectedSegmentIndex;
           onChange(index === 0 ? 'silent' : 'vibrate');
         }}

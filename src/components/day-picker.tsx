@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { hapticSelection } from '@/utils/haptics';
 
 export const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const;
 export const DAY_NAMES = [
@@ -24,6 +25,7 @@ export function DayPicker({ days, onChange }: DayPickerProps) {
   const theme = useTheme();
 
   const toggle = (day: number) => {
+    hapticSelection();
     if (days.includes(day)) {
       onChange(days.filter((item) => item !== day));
       return;

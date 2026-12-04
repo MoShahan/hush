@@ -5,6 +5,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { hapticSelection } from '@/utils/haptics';
 import { dateToMinutes, formatMinutes, minutesToDate } from '@/utils/time';
 
 type TimeFieldProps = {
@@ -26,7 +27,10 @@ export function TimeField({ label, minutes, onChange }: TimeFieldProps) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label} ${formatMinutes(minutes)}`}
-        onPress={() => setOpen((current) => !current)}
+        onPress={() => {
+          hapticSelection();
+          setOpen((current) => !current);
+        }}
         style={({ pressed }) => [
           styles.field,
           {

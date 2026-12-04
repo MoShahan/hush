@@ -3,6 +3,7 @@ import { StyleSheet, Switch, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { hapticSelection } from '@/utils/haptics';
 
 type SettingsToggleRowProps = {
   title: string;
@@ -40,7 +41,10 @@ export function SettingsToggleRow({
       <Switch
         accessibilityLabel={accessibilityLabel ?? title}
         value={value}
-        onValueChange={onChange}
+        onValueChange={(next) => {
+          hapticSelection();
+          onChange(next);
+        }}
         trackColor={{ false: theme.border, true: theme.accentMuted }}
         thumbColor={value ? theme.accent : theme.surfaceMuted}
       />

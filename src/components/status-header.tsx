@@ -8,16 +8,14 @@ type StatusHeaderProps = {
   isQuiet: boolean;
   /** e.g. "until 6:00 PM · Work" */
   detail?: string;
-  title?: string;
 };
 
-export function StatusHeader({ isQuiet, detail, title = 'Hush' }: StatusHeaderProps) {
+export function StatusHeader({ isQuiet, detail }: StatusHeaderProps) {
   const theme = useTheme();
   const statusLabel = isQuiet ? 'Quiet now' : 'Sound on';
 
   return (
     <View style={styles.container}>
-      <ThemedText type="title">{title}</ThemedText>
       <View
         style={[
           styles.chip,
@@ -46,6 +44,7 @@ export function StatusHeader({ isQuiet, detail, title = 'Hush' }: StatusHeaderPr
 const styles = StyleSheet.create({
   container: {
     gap: Spacing.sm,
+    paddingTop: Spacing.xs,
   },
   chip: {
     alignSelf: 'flex-start',
@@ -55,7 +54,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: Radius.full,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
+    paddingVertical: Spacing.sm,
   },
   dot: {
     width: 8,
@@ -63,12 +62,12 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   chipLabel: {
-    fontSize: 14,
+    fontSize: 15,
     lineHeight: 20,
     fontWeight: '600',
   },
   detail: {
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 15,
+    lineHeight: 22,
   },
 });

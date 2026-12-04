@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, type PressableProps } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { hapticLight } from '@/utils/haptics';
 
 type FabProps = PressableProps & {
   label?: string;
@@ -10,7 +11,14 @@ type FabProps = PressableProps & {
 };
 
 /** Floating action button for primary create actions. */
-export function Fab({ label = '+', accessibilityLabel, disabled, style, ...rest }: FabProps) {
+export function Fab({
+  label = '+',
+  accessibilityLabel,
+  disabled,
+  style,
+  onPress,
+  ...rest
+}: FabProps) {
   const theme = useTheme();
 
   return (
@@ -18,6 +26,13 @@ export function Fab({ label = '+', accessibilityLabel, disabled, style, ...rest 
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       disabled={disabled}
+      onPress={(event) => {
+        if (disabled) {
+          return;
+        }
+        hapticLight();
+        onPress?.(event);
+      }}
       style={(state) => [
         styles.base,
         {

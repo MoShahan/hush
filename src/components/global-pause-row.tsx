@@ -3,6 +3,7 @@ import { StyleSheet, Switch, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { hapticSelection } from '@/utils/haptics';
 
 type GlobalPauseRowProps = {
   /** When true, schedules may mute the phone. */
@@ -28,14 +29,17 @@ export function GlobalPauseRow({ enabled, onChange }: GlobalPauseRowProps) {
         <ThemedText type="headline">{paused ? 'Schedules paused' : 'Schedules active'}</ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.caption}>
           {paused
-            ? 'Your phone won’t auto-mute until you turn this back on.'
+            ? "Your phone won't auto-mute until you turn this back on."
             : 'Quiet windows will silence or vibrate on schedule.'}
         </ThemedText>
       </View>
       <Switch
         accessibilityLabel={paused ? 'Resume schedules' : 'Pause all schedules'}
         value={enabled}
-        onValueChange={onChange}
+        onValueChange={(next) => {
+          hapticSelection();
+          onChange(next);
+        }}
         trackColor={{ false: theme.border, true: theme.accentMuted }}
         thumbColor={enabled ? theme.accent : theme.surfaceMuted}
       />

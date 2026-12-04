@@ -14,6 +14,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useSchedules } from '@/hooks/use-schedules';
 import { findOverlappingSchedules, formatOverlapWarning } from '@/services/schedule-overlap';
+import { hapticError, hapticSuccess } from '@/utils/haptics';
 
 export default function NewScheduleScreen() {
   const { schedules, create } = useSchedules();
@@ -40,6 +41,7 @@ export default function NewScheduleScreen() {
   const handleSave = async () => {
     const validationError = validateScheduleForm(values);
     if (validationError) {
+      hapticError();
       setError(validationError);
       return;
     }
@@ -55,8 +57,10 @@ export default function NewScheduleScreen() {
         mode: values.mode,
         enabled: values.enabled,
       });
+      hapticSuccess();
       router.back();
     } catch (err) {
+      hapticError();
       setError(err instanceof Error ? err.message : 'Could not save schedule.');
     } finally {
       setSaving(false);

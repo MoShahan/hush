@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing, type ThemePreference } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { hapticSelection } from '@/utils/haptics';
 
 const APPEARANCE_VALUES = ['System', 'Light', 'Dark'] as const;
 const APPEARANCE_PREFERENCES: ThemePreference[] = ['system', 'light', 'dark'];
@@ -39,6 +40,7 @@ export function AppearanceControl({ value, onChange }: AppearanceControlProps) {
         tintColor={theme.accent}
         accessibilityLabel="Appearance"
         onChange={(event) => {
+          hapticSelection();
           const index = event.nativeEvent.selectedSegmentIndex;
           const next = APPEARANCE_PREFERENCES[index] ?? 'system';
           onChange(next);

@@ -73,6 +73,7 @@ export default function HomeScreen() {
           <ThemedText themeColor="textSecondary">Loading…</ThemedText>
         ) : schedules.length === 0 ? (
           <EmptyState
+            fill
             title="No schedules yet"
             message="Add a quiet window for work, class, or sleep. Hush will mute your phone so you don't have to remember."
             actionLabel="Add schedule"
@@ -123,10 +124,10 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   listTitle: {
-    marginTop: Spacing.xs,
+    marginTop: Spacing.sm,
   },
   list: {
-    gap: Spacing.sm,
+    gap: Spacing.md,
     paddingVertical: Spacing.sm,
     paddingBottom: Spacing.xxxl + Spacing.xl,
     flexGrow: 1,

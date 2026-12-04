@@ -6,6 +6,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isOvernight } from '@/services/schedule';
 import type { QuietSchedule } from '@/types/schedule';
+import { hapticLight, hapticSelection } from '@/utils/haptics';
 import { formatMinutes } from '@/utils/time';
 
 type ScheduleRowProps = {
@@ -23,7 +24,10 @@ export function ScheduleRow({ schedule, onPress, onToggleEnabled }: ScheduleRowP
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onPress}
+      onPress={() => {
+        hapticLight();
+        onPress?.();
+      }}
       style={({ pressed }) => [
         styles.row,
         {
@@ -60,7 +64,10 @@ export function ScheduleRow({ schedule, onPress, onToggleEnabled }: ScheduleRowP
         <Switch
           accessibilityLabel={`Enable ${schedule.name}`}
           value={schedule.enabled}
-          onValueChange={onToggleEnabled}
+          onValueChange={(enabled) => {
+            hapticSelection();
+            onToggleEnabled(enabled);
+          }}
           trackColor={{ false: theme.border, true: theme.accentMuted }}
           thumbColor={schedule.enabled ? theme.accent : theme.surfaceMuted}
         />

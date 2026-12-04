@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, type PressableProps } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { hapticLight, hapticMedium } from '@/utils/haptics';
 
 type PrimaryButtonProps = PressableProps & {
   label: string;
@@ -14,6 +15,7 @@ export function PrimaryButton({
   variant = 'primary',
   disabled,
   style,
+  onPress,
   ...rest
 }: PrimaryButtonProps) {
   const theme = useTheme();
@@ -27,6 +29,17 @@ export function PrimaryButton({
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
+      onPress={(event) => {
+        if (disabled) {
+          return;
+        }
+        if (variant === 'danger') {
+          hapticMedium();
+        } else {
+          hapticLight();
+        }
+        onPress?.(event);
+      }}
       style={(state) => [
         styles.base,
         {
@@ -49,6 +62,7 @@ const styles = StyleSheet.create({
   base: {
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 48,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
     borderRadius: Radius.md,
