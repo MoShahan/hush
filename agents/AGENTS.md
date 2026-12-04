@@ -63,3 +63,4 @@ Docs: https://docs.expo.dev/eas/index.md
 - Project rules and skill maps live in `agents/` only.
 - Do not put the canonical Hush plan or rules only under `.claude/` or `.cursor/`.
 - Editor-local config is fine; duplicate product guidance is not.
+- **Never add new `README.md` files.** Document in the root `README.md` only (see `agents/RULES.md`).

@@ -55,8 +55,9 @@ npm test
 - PRs must pass all four jobs before merge
 - Do not weaken CI to greenwash failures; fix the code or config instead
 
-## Agent docs
+## Docs
 
-17. Canonical guidance lives in **`agents/`** — not `.claude/` or `.cursor/` alone.
+17. Canonical agent guidance lives in **`agents/`** — not `.claude/` or `.cursor/` alone.
 18. Read `agents/AGENTS.md`, `agents/SKILLS.md`, and this file before non-trivial work.
 19. Point subagents at `agents/` for project context.
+20. **Never create new `README.md` files** anywhere in the repo. Put user-facing or folder docs in the **root [`README.md`](../README.md)** only. Do not add `website/README.md`, package READMEs, or other nested READMEs.
