@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# local planning (not for remote)
+project-plan.md
+todo.md
