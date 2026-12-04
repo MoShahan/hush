@@ -25,7 +25,35 @@ Any coding agent working in this repo must follow these.
 13. **Prettier** for formatting; **ESLint** with **import order and grouping**.
 14. **Husky + lint-staged**: pre-commit fixes staged files (do not skip hooks casually).
 15. Add/update **unit tests** for schedule math and pure logic in the same change.
-16. Before done: lint, typecheck, and tests (when present). CI (typecheck / lint / format / test) must stay green.
+16. Before done: lint, typecheck, format check, and tests. CI must stay green.
+
+### Local scripts (`package.json`)
+
+| Script         | Command                | When                        |
+| -------------- | ---------------------- | --------------------------- |
+| `typecheck`    | `tsc --noEmit`         | After any TypeScript change |
+| `lint`         | `expo lint`            | After any TS/JS change      |
+| `format`       | `prettier --write .`   | To fix formatting           |
+| `format:check` | `prettier --check .`   | Verify formatting (CI)      |
+| `test`         | `jest`                 | Local unit tests            |
+| `test:ci`      | `jest --ci --coverage` | CI / coverage run           |
+
+Before declaring work done, run at least:
+
+```bash
+npm run typecheck
+npm run lint
+npm run format:check
+npm test
+```
+
+### CI (`.github/workflows/ci.yml`)
+
+- Triggers: `push` and `pull_request` to `main`
+- One workflow file, **four parallel jobs**: `typecheck`, `lint`, `format`, `test`
+- Uses Node 22 + `npm ci`
+- PRs must pass all four jobs before merge
+- Do not weaken CI to greenwash failures; fix the code or config instead
 
 ## Agent docs
 
