@@ -1,10 +1,11 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppearanceControl } from '@/components/appearance-control';
 import { DndAccessBanner } from '@/components/dnd-access-banner';
+import { PermissionStepRow } from '@/components/permission-step-row';
 import { SettingsToggleRow } from '@/components/settings-toggle-row';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -12,6 +13,10 @@ import { Spacing, type ThemePreference } from '@/constants/theme';
 import { useDndAccess } from '@/hooks/use-dnd-access';
 import { useSettings } from '@/hooks/use-settings';
 import { useThemeContext } from '@/providers/theme-provider';
+import {
+  getNotificationPermissionGranted,
+  requestNotificationPermission,
+} from '@/services/permissions';
 
 export default function SettingsScreen() {
   const { settings, loading, update } = useSettings();
@@ -24,11 +29,23 @@ export default function SettingsScreen() {
     refresh: refreshDnd,
     requestAccess: requestDnd,
   } = useDndAccess();
+  const [notificationGranted, setNotificationGranted] = useState<boolean | null>(null);
+  const [notificationBusy, setNotificationBusy] = useState(false);
+  const [notificationNote, setNotificationNote] = useState<string | null>(null);
+
+  const refreshNotificationPermission = useCallback(async () => {
+    try {
+      setNotificationGranted(await getNotificationPermissionGranted());
+    } catch {
+      setNotificationGranted(false);
+    }
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
       void refreshDnd();
-    }, [refreshDnd])
+      void refreshNotificationPermission();
+    }, [refreshDnd, refreshNotificationPermission])
   );
 
   const patch = useCallback(
@@ -72,6 +89,34 @@ export default function SettingsScreen() {
             ) : (
               <ThemedText themeColor="textSecondary">Checking permissions…</ThemedText>
             )}
+            {notificationGranted === false ? (
+              <PermissionStepRow
+                title="Notifications"
+                description="Optional alerts when quiet starts or ends."
+                actionLabel={notificationBusy ? 'Opening…' : 'Allow notifications'}
+                busy={notificationBusy}
+                note={notificationNote}
+                onAction={() => {
+                  void (async () => {
+                    setNotificationBusy(true);
+                    setNotificationNote(null);
+                    try {
+                      const result = await requestNotificationPermission();
+                      await refreshNotificationPermission();
+                      if (result === 'granted') {
+                        setNotificationNote('Allowed.');
+                      } else if (result === 'opened') {
+                        setNotificationNote('Opened system settings — allow access, then return.');
+                      } else if (result === 'error') {
+                        setNotificationNote('Could not request notification permission.');
+                      }
+                    } finally {
+                      setNotificationBusy(false);
+                    }
+                  })();
+                }}
+              />
+            ) : null}
           </View>
 
           <View style={styles.section}>

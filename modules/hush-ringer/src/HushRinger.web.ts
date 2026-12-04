@@ -25,6 +25,10 @@ const HushRinger = {
   updateSchedulerRuntime: async (_state: NativeSchedulerRuntime) => {
     // no-op on web
   },
+  getSchedulerRuntime: async (): Promise<NativeSchedulerRuntime> => ({
+    previousRingerMode: null,
+    activeScheduleId: null,
+  }),
 };
 
 export default HushRinger;

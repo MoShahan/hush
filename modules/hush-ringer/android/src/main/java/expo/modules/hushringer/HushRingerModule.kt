@@ -73,10 +73,13 @@ class HushRingerModule : Module() {
       val schedulesJson = meta["schedulesJson"] as? String ?: "[]"
       val globalEnabled = meta["globalEnabled"] as? Boolean ?: true
       val restorePreviousMode = meta["restorePreviousMode"] as? Boolean ?: true
+      val notifyOnQuietChange = meta["notifyOnQuietChange"] as? Boolean ?: true
 
       QuietPrefs.saveSchedulesJson(context, schedulesJson)
       QuietPrefs.setGlobalEnabled(context, globalEnabled)
       QuietPrefs.setRestorePrevious(context, restorePreviousMode)
+      QuietPrefs.setNotifyOnQuietChange(context, notifyOnQuietChange)
+      QuietStatusNotifier.ensureChannel(context)
 
       val parsed = alarms.mapNotNull { row -> parseAlarmSpec(row) }
       QuietAlarmScheduler.replaceAll(context, parsed)
@@ -97,6 +100,13 @@ class HushRingerModule : Module() {
       val activeId = state["activeScheduleId"] as? String
       QuietPrefs.setPreviousRinger(context, previous)
       QuietPrefs.setActiveScheduleId(context, activeId)
+    }
+
+    AsyncFunction("getSchedulerRuntime") {
+      mapOf(
+        "previousRingerMode" to QuietPrefs.getPreviousRinger(context),
+        "activeScheduleId" to QuietPrefs.getActiveScheduleId(context),
+      )
     }
   }
 

@@ -9,21 +9,28 @@ import { ThemeSettingsSync } from '@/components/theme-settings-sync';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useQuietNotificationResponse } from '@/hooks/use-quiet-notification-response';
 import { useTheme } from '@/hooks/use-theme';
 import { ThemeProvider } from '@/providers/theme-provider';
+import { ensureQuietStatusChannel } from '@/services/permissions';
 import { reconcileQuietSession } from '@/services/quiet-alarms';
+import { configureQuietNotificationHandler } from '@/services/quiet-notifications';
+
+configureQuietNotificationHandler();
 
 preventAutoHideAsync();
 
 function RootNavigator() {
   const theme = useTheme();
   const colorScheme = useColorScheme();
+  useQuietNotificationResponse();
 
   useEffect(() => {
     hideAsync();
   }, []);
 
   useEffect(() => {
+    void ensureQuietStatusChannel();
     void reconcileQuietSession();
   }, []);
 

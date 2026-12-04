@@ -1,15 +1,15 @@
 import { buildAlarmPlan, schedulesSnapshotJson } from '@/services/alarm-plan';
 import { applyQuietMode, endQuietMode } from '@/services/quiet-session';
 import {
-  cancelAllExactAlarms,
   getRingerMode,
+  getSchedulerRuntime,
   isRingerModuleAvailable,
   replaceExactAlarms,
   setRingerMode,
 } from '@/services/ringer';
 import { resolveActiveQuietMode } from '@/services/schedule';
 import { loadSchedules } from '@/stores/schedules-store';
-import { loadRuntimeState, loadSettings } from '@/stores/settings-store';
+import { loadRuntimeState, loadSettings, patchRuntimeState } from '@/stores/settings-store';
 
 export type SyncQuietAlarmsResult = {
   scheduled: number;
@@ -28,7 +28,12 @@ export async function syncQuietAlarms(now = new Date()): Promise<SyncQuietAlarms
   const [schedules, settings] = await Promise.all([loadSchedules(), loadSettings()]);
 
   if (!settings.globalEnabled) {
-    await cancelAllExactAlarms();
+    await replaceExactAlarms([], {
+      schedulesJson: schedulesSnapshotJson(schedules),
+      globalEnabled: false,
+      restorePreviousMode: settings.restorePreviousMode,
+      notifyOnQuietChange: settings.notifyOnQuietChange,
+    });
     return { scheduled: 0, skipped: false };
   }
 
@@ -37,6 +42,7 @@ export async function syncQuietAlarms(now = new Date()): Promise<SyncQuietAlarms
     schedulesJson: schedulesSnapshotJson(schedules),
     globalEnabled: settings.globalEnabled,
     restorePreviousMode: settings.restorePreviousMode,
+    notifyOnQuietChange: settings.notifyOnQuietChange,
   });
 
   return { scheduled, skipped: false };
@@ -51,6 +57,16 @@ export async function reconcileQuietSession(now = new Date()): Promise<void> {
     return;
   }
 
+  // Prefer native runtime after AlarmManager fires while JS was dead.
+  try {
+    const nativeRuntime = await getSchedulerRuntime();
+    if (nativeRuntime) {
+      await patchRuntimeState(nativeRuntime);
+    }
+  } catch {
+    // Continue with AsyncStorage runtime.
+  }
+
   const [schedules, settings, runtime] = await Promise.all([
     loadSchedules(),
     loadSettings(),
@@ -60,7 +76,7 @@ export async function reconcileQuietSession(now = new Date()): Promise<void> {
   if (!settings.globalEnabled) {
     if (runtime.activeScheduleId) {
       try {
-        await endQuietMode();
+        await endQuietMode({ notify: false });
       } catch {
         // Best-effort — still sync alarms below.
       }
@@ -80,18 +96,18 @@ export async function reconcileQuietSession(now = new Date()): Promise<void> {
       }
 
       if (runtime.activeScheduleId == null) {
-        await applyQuietMode(scheduleId, active.mode);
+        await applyQuietMode(scheduleId, active.mode, { notify: false });
       } else {
         const current = await getRingerMode();
         if (current !== active.mode) {
           await setRingerMode(active.mode);
         }
         if (runtime.activeScheduleId !== scheduleId) {
-          await applyQuietMode(scheduleId, active.mode);
+          await applyQuietMode(scheduleId, active.mode, { notify: false });
         }
       }
     } else if (runtime.activeScheduleId) {
-      await endQuietMode();
+      await endQuietMode({ notify: false });
     }
   } catch {
     // Drift correction is best-effort when DND is missing or native calls fail.

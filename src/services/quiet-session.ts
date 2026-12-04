@@ -1,3 +1,4 @@
+import { notifyQuietEnded, notifyQuietStarted } from '@/services/quiet-notifications';
 import {
   checkDndAccess,
   getRingerMode,
@@ -26,6 +27,11 @@ export class QuietSessionError extends Error {
   }
 }
 
+export type QuietSessionNotifyOptions = {
+  /** When false, skip local status notifications (e.g. launch reconcile). */
+  notify?: boolean;
+};
+
 export type ApplyQuietResult = {
   applied: QuietMode;
   previousRingerMode: RingerMode;
@@ -43,8 +49,11 @@ export type EndQuietResult = {
  */
 export async function applyQuietMode(
   scheduleId: string,
-  mode: QuietMode
+  mode: QuietMode,
+  options: QuietSessionNotifyOptions = {}
 ): Promise<ApplyQuietResult> {
+  const { notify = true } = options;
+
   if (!isRingerModuleAvailable()) {
     throw new QuietSessionError(
       'UNAVAILABLE',
@@ -60,9 +69,9 @@ export async function applyQuietMode(
   }
 
   const runtime = await loadRuntimeState();
+  const enteringQuiet = runtime.activeScheduleId == null;
   const current = await getRingerMode();
-  const previousRingerMode =
-    runtime.activeScheduleId == null ? current : (runtime.previousRingerMode ?? current);
+  const previousRingerMode = enteringQuiet ? current : (runtime.previousRingerMode ?? current);
 
   try {
     await setRingerMode(mode);
@@ -79,6 +88,14 @@ export async function applyQuietMode(
   });
   await persistRuntimeEverywhere(runtimeNext);
 
+  if (notify && enteringQuiet) {
+    try {
+      await notifyQuietStarted(mode);
+    } catch {
+      // Status alerts are best-effort.
+    }
+  }
+
   return {
     applied: mode,
     previousRingerMode,
@@ -89,7 +106,11 @@ export async function applyQuietMode(
 /**
  * Leave the active quiet window. Restores previousRingerMode when Settings allow it.
  */
-export async function endQuietMode(): Promise<EndQuietResult> {
+export async function endQuietMode(
+  options: QuietSessionNotifyOptions = {}
+): Promise<EndQuietResult> {
+  const { notify = true } = options;
+
   if (!isRingerModuleAvailable()) {
     throw new QuietSessionError(
       'UNAVAILABLE',
@@ -99,6 +120,7 @@ export async function endQuietMode(): Promise<EndQuietResult> {
 
   const settings = await loadSettings();
   const runtime = await loadRuntimeState();
+  const wasActive = runtime.activeScheduleId != null;
   let restored: RingerMode | null = null;
 
   if (settings.restorePreviousMode && runtime.previousRingerMode) {
@@ -117,6 +139,14 @@ export async function endQuietMode(): Promise<EndQuietResult> {
     activeScheduleId: null,
   });
   await persistRuntimeEverywhere(next);
+
+  if (notify && wasActive) {
+    try {
+      await notifyQuietEnded();
+    } catch {
+      // Status alerts are best-effort.
+    }
+  }
 
   return { restored, runtime: next };
 }

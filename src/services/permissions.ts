@@ -25,8 +25,12 @@ export async function ensureQuietStatusChannel(): Promise<void> {
 
   await setNotificationChannelAsync('quiet-status', {
     name: 'Quiet status',
-    importance: AndroidImportance.DEFAULT,
+    importance: AndroidImportance.LOW,
     description: 'Alerts when a quiet window starts or ends',
+    sound: null,
+    vibrationPattern: null,
+    enableVibrate: false,
+    showBadge: false,
   });
 }
 

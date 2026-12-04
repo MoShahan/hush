@@ -14,6 +14,7 @@ internal object QuietRingerApplier {
     context: Context,
     scheduleId: String?,
     targetMode: String?,
+    notify: Boolean = true,
   ) {
     if (!hasDndAccess(context)) {
       Log.w(TAG, "Skipping quiet transition — DND access not granted")
@@ -22,15 +23,17 @@ internal object QuietRingerApplier {
 
     val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     val current = modeFromAudioManager(audioManager.ringerMode)
+    val wasActive = QuietPrefs.getActiveScheduleId(context) != null
 
     if (targetMode != null) {
-      if (QuietPrefs.getActiveScheduleId(context) == null ||
-        QuietPrefs.getPreviousRinger(context) == null
-      ) {
+      if (!wasActive || QuietPrefs.getPreviousRinger(context) == null) {
         QuietPrefs.setPreviousRinger(context, current)
       }
       setRinger(audioManager, targetMode)
       QuietPrefs.setActiveScheduleId(context, scheduleId)
+      if (notify && !wasActive) {
+        QuietStatusNotifier.notifyQuietStarted(context, targetMode)
+      }
       return
     }
 
@@ -42,6 +45,9 @@ internal object QuietRingerApplier {
     }
     QuietPrefs.setPreviousRinger(context, null)
     QuietPrefs.setActiveScheduleId(context, null)
+    if (notify && wasActive) {
+      QuietStatusNotifier.notifyQuietEnded(context)
+    }
   }
 
   fun applyActiveWindowCatchUp(context: Context) {
@@ -52,7 +58,8 @@ internal object QuietRingerApplier {
     val active =
       QuietScheduleEvaluator.resolveActiveQuietMode(schedules, System.currentTimeMillis())
         ?: return
-    applyTransition(context, active.second.firstOrNull(), active.first)
+    // Silent catch-up after reboot — avoid a notification storm on every boot.
+    applyTransition(context, active.second.firstOrNull(), active.first, notify = false)
   }
 
   private fun hasDndAccess(context: Context): Boolean {

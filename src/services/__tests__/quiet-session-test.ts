@@ -7,6 +7,8 @@ const mockPatchRuntimeState = jest.fn();
 const mockLoadSettings = jest.fn();
 
 const mockUpdateSchedulerRuntime = jest.fn();
+const mockNotifyQuietStarted = jest.fn();
+const mockNotifyQuietEnded = jest.fn();
 
 jest.mock('@/services/ringer', () => ({
   isRingerModuleAvailable: () => mockIsRingerModuleAvailable(),
@@ -14,6 +16,11 @@ jest.mock('@/services/ringer', () => ({
   getRingerMode: (...args: unknown[]) => mockGetRingerMode(...args),
   setRingerMode: (...args: unknown[]) => mockSetRingerMode(...args),
   updateSchedulerRuntime: (...args: unknown[]) => mockUpdateSchedulerRuntime(...args),
+}));
+
+jest.mock('@/services/quiet-notifications', () => ({
+  notifyQuietStarted: (...args: unknown[]) => mockNotifyQuietStarted(...args),
+  notifyQuietEnded: (...args: unknown[]) => mockNotifyQuietEnded(...args),
 }));
 
 jest.mock('@/stores/settings-store', () => ({
@@ -43,6 +50,8 @@ describe('quiet-session', () => {
     mockGetRingerMode.mockReset().mockResolvedValue('normal');
     mockSetRingerMode.mockReset().mockImplementation(async (mode: string) => mode);
     mockUpdateSchedulerRuntime.mockReset().mockResolvedValue(undefined);
+    mockNotifyQuietStarted.mockReset().mockResolvedValue(undefined);
+    mockNotifyQuietEnded.mockReset().mockResolvedValue(undefined);
     mockLoadRuntimeState.mockReset().mockResolvedValue({
       previousRingerMode: null,
       activeScheduleId: null,
@@ -71,6 +80,7 @@ describe('quiet-session', () => {
       previousRingerMode: 'normal',
       activeScheduleId: 'sch_1',
     });
+    expect(mockNotifyQuietStarted).toHaveBeenCalledWith('silent');
   });
 
   test('applyQuietMode keeps original previousRingerMode when already quiet', async () => {
@@ -88,6 +98,7 @@ describe('quiet-session', () => {
       previousRingerMode: 'normal',
       activeScheduleId: 'sch_2',
     });
+    expect(mockNotifyQuietStarted).not.toHaveBeenCalled();
   });
 
   test('applyQuietMode requires DND access', async () => {
@@ -113,6 +124,7 @@ describe('quiet-session', () => {
       activeScheduleId: null,
     });
     expect(result.restored).toBe('normal');
+    expect(mockNotifyQuietEnded).toHaveBeenCalled();
   });
 
   test('endQuietMode skips restore when setting is off', async () => {

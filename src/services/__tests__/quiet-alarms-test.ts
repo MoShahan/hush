@@ -1,20 +1,21 @@
 const mockIsRingerModuleAvailable = jest.fn();
-const mockCancelAllExactAlarms = jest.fn();
 const mockReplaceExactAlarms = jest.fn();
 const mockGetRingerMode = jest.fn();
 const mockSetRingerMode = jest.fn();
+const mockGetSchedulerRuntime = jest.fn();
 const mockLoadSchedules = jest.fn();
 const mockLoadSettings = jest.fn();
 const mockLoadRuntimeState = jest.fn();
+const mockPatchRuntimeState = jest.fn();
 const mockApplyQuietMode = jest.fn();
 const mockEndQuietMode = jest.fn();
 
 jest.mock('@/services/ringer', () => ({
   isRingerModuleAvailable: () => mockIsRingerModuleAvailable(),
-  cancelAllExactAlarms: (...args: unknown[]) => mockCancelAllExactAlarms(...args),
   replaceExactAlarms: (...args: unknown[]) => mockReplaceExactAlarms(...args),
   getRingerMode: (...args: unknown[]) => mockGetRingerMode(...args),
   setRingerMode: (...args: unknown[]) => mockSetRingerMode(...args),
+  getSchedulerRuntime: (...args: unknown[]) => mockGetSchedulerRuntime(...args),
 }));
 
 jest.mock('@/stores/schedules-store', () => ({
@@ -24,6 +25,7 @@ jest.mock('@/stores/schedules-store', () => ({
 jest.mock('@/stores/settings-store', () => ({
   loadSettings: (...args: unknown[]) => mockLoadSettings(...args),
   loadRuntimeState: (...args: unknown[]) => mockLoadRuntimeState(...args),
+  patchRuntimeState: (...args: unknown[]) => mockPatchRuntimeState(...args),
 }));
 
 jest.mock('@/services/quiet-session', () => ({
@@ -60,10 +62,10 @@ const workSchedule = {
 describe('quiet-alarms', () => {
   beforeEach(() => {
     mockIsRingerModuleAvailable.mockReset().mockReturnValue(true);
-    mockCancelAllExactAlarms.mockReset().mockResolvedValue(undefined);
     mockReplaceExactAlarms.mockReset().mockResolvedValue(2);
     mockGetRingerMode.mockReset().mockResolvedValue('normal');
     mockSetRingerMode.mockReset().mockImplementation(async (mode: string) => mode);
+    mockGetSchedulerRuntime.mockReset().mockResolvedValue(null);
     mockLoadSchedules.mockReset().mockResolvedValue([workSchedule]);
     mockLoadSettings.mockReset().mockResolvedValue({
       globalEnabled: true,
@@ -76,6 +78,12 @@ describe('quiet-alarms', () => {
       previousRingerMode: null,
       activeScheduleId: null,
     });
+    mockPatchRuntimeState
+      .mockReset()
+      .mockImplementation(async (partial: Record<string, unknown>) => ({
+        previousRingerMode: partial.previousRingerMode ?? null,
+        activeScheduleId: partial.activeScheduleId ?? null,
+      }));
     mockApplyQuietMode.mockReset().mockResolvedValue({
       applied: 'silent',
       previousRingerMode: 'normal',
@@ -97,7 +105,7 @@ describe('quiet-alarms', () => {
     expect(mockReplaceExactAlarms).not.toHaveBeenCalled();
   });
 
-  test('syncQuietAlarms cancels all when globally paused', async () => {
+  test('syncQuietAlarms clears alarms when globally paused', async () => {
     mockLoadSettings.mockResolvedValue({
       globalEnabled: false,
       restorePreviousMode: true,
@@ -110,8 +118,10 @@ describe('quiet-alarms', () => {
       scheduled: 0,
       skipped: false,
     });
-    expect(mockCancelAllExactAlarms).toHaveBeenCalled();
-    expect(mockReplaceExactAlarms).not.toHaveBeenCalled();
+    expect(mockReplaceExactAlarms).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ globalEnabled: false, notifyOnQuietChange: true })
+    );
   });
 
   test('syncQuietAlarms replaces AlarmManager registrations from the plan', async () => {
@@ -132,7 +142,7 @@ describe('quiet-alarms', () => {
   test('reconcileQuietSession applies quiet mode when inside an active window', async () => {
     const { reconcileQuietSession } = loadQuietAlarms();
     await reconcileQuietSession(new Date('2026-03-09T10:00:00'));
-    expect(mockApplyQuietMode).toHaveBeenCalledWith('work', 'silent');
+    expect(mockApplyQuietMode).toHaveBeenCalledWith('work', 'silent', { notify: false });
     expect(mockReplaceExactAlarms).toHaveBeenCalled();
   });
 
@@ -143,6 +153,6 @@ describe('quiet-alarms', () => {
     });
     const { reconcileQuietSession } = loadQuietAlarms();
     await reconcileQuietSession(new Date('2026-03-09T20:00:00'));
-    expect(mockEndQuietMode).toHaveBeenCalled();
+    expect(mockEndQuietMode).toHaveBeenCalledWith({ notify: false });
   });
 });

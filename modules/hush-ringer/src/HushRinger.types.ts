@@ -17,6 +17,7 @@ export type NativeAlarmReplaceMeta = {
   schedulesJson: string;
   globalEnabled: boolean;
   restorePreviousMode: boolean;
+  notifyOnQuietChange: boolean;
 };
 
 export type NativeSchedulerRuntime = {

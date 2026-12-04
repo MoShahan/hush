@@ -51,7 +51,11 @@ export function useSettings() {
   const update = useCallback(async (partial: Partial<AppSettings>) => {
     const next = await patchSettings(partial);
     setSettings(next);
-    if (partial.globalEnabled !== undefined || partial.restorePreviousMode !== undefined) {
+    if (
+      partial.globalEnabled !== undefined ||
+      partial.restorePreviousMode !== undefined ||
+      partial.notifyOnQuietChange !== undefined
+    ) {
       try {
         await syncQuietAlarms();
       } catch {

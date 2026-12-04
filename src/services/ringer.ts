@@ -15,6 +15,7 @@ export type ExactAlarmReplaceMeta = {
   schedulesJson: string;
   globalEnabled: boolean;
   restorePreviousMode: boolean;
+  notifyOnQuietChange: boolean;
 };
 
 export type SchedulerRuntimeInput = {
@@ -32,6 +33,7 @@ type HushRingerNativeModule = {
   cancelAllExactAlarms(): Promise<void>;
   rescheduleExactAlarmsFromSnapshot(): Promise<number>;
   updateSchedulerRuntime(state: SchedulerRuntimeInput): Promise<void>;
+  getSchedulerRuntime(): Promise<SchedulerRuntimeInput>;
 };
 
 const RINGER_MODES: readonly RingerMode[] = ['normal', 'vibrate', 'silent'];
@@ -146,4 +148,18 @@ export async function updateSchedulerRuntime(state: SchedulerRuntimeInput): Prom
     return;
   }
   await native.updateSchedulerRuntime(state);
+}
+
+export async function getSchedulerRuntime(): Promise<SchedulerRuntimeInput | null> {
+  const native = getNativeModule();
+  if (!native?.getSchedulerRuntime) {
+    return null;
+  }
+  const runtime = await native.getSchedulerRuntime();
+  return {
+    previousRingerMode: runtime.previousRingerMode
+      ? assertRingerMode(runtime.previousRingerMode)
+      : null,
+    activeScheduleId: runtime.activeScheduleId,
+  };
 }

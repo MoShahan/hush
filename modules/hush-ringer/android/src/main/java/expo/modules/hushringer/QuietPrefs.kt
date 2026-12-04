@@ -12,6 +12,7 @@ internal object QuietPrefs {
   private const val KEY_SCHEDULES = "schedules_json"
   private const val KEY_GLOBAL_ENABLED = "global_enabled"
   private const val KEY_RESTORE_PREVIOUS = "restore_previous"
+  private const val KEY_NOTIFY_ON_QUIET_CHANGE = "notify_on_quiet_change"
   private const val KEY_PREVIOUS_RINGER = "previous_ringer"
   private const val KEY_ACTIVE_SCHEDULE_ID = "active_schedule_id"
 
@@ -126,6 +127,13 @@ internal object QuietPrefs {
 
   fun shouldRestorePrevious(context: Context): Boolean =
     prefs(context).getBoolean(KEY_RESTORE_PREVIOUS, true)
+
+  fun setNotifyOnQuietChange(context: Context, notify: Boolean) {
+    prefs(context).edit().putBoolean(KEY_NOTIFY_ON_QUIET_CHANGE, notify).apply()
+  }
+
+  fun shouldNotifyOnQuietChange(context: Context): Boolean =
+    prefs(context).getBoolean(KEY_NOTIFY_ON_QUIET_CHANGE, true)
 
   fun setPreviousRinger(context: Context, mode: String?) {
     prefs(context).edit().putString(KEY_PREVIOUS_RINGER, mode).apply()

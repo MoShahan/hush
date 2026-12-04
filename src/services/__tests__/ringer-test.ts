@@ -84,6 +84,7 @@ describe('ringer wrapper', () => {
         schedulesJson: '[]',
         globalEnabled: true,
         restorePreviousMode: true,
+        notifyOnQuietChange: true,
       })
     ).resolves.toBe(2);
     await ringer.cancelAllExactAlarms();

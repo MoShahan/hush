@@ -17,6 +17,7 @@ declare class HushRingerModule extends NativeModule {
   cancelAllExactAlarms(): Promise<void>;
   rescheduleExactAlarmsFromSnapshot(): Promise<number>;
   updateSchedulerRuntime(state: NativeSchedulerRuntime): Promise<void>;
+  getSchedulerRuntime(): Promise<NativeSchedulerRuntime>;
 }
 
 export default requireNativeModule<HushRingerModule>('HushRinger');
