@@ -32,7 +32,13 @@ Useful scripts:
 npm run lint
 npm run typecheck
 npm test
-npx expo run:android   # after native modules are added
+npx expo run:android
+```
+
+EAS profiles (`eas.json`): `development` (dev client), `preview` (internal APK), `production` (Play Store AAB).
+
+```bash
+npx --yes eas-cli@latest build -p android --profile development
 ```
 
 ## Project layout
