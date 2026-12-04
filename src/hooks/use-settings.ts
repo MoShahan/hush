@@ -1,0 +1,63 @@
+import { useCallback, useEffect, useState } from 'react';
+
+import { loadSettings, patchSettings } from '@/stores/settings-store';
+import { DEFAULT_APP_SETTINGS, type AppSettings } from '@/types/settings';
+
+export function useSettings() {
+  const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const next = await loadSettings();
+        if (!cancelled) {
+          setSettings(next);
+          setError(null);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load settings');
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const next = await loadSettings();
+      setSettings(next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load settings');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const update = useCallback(async (partial: Partial<AppSettings>) => {
+    const next = await patchSettings(partial);
+    setSettings(next);
+    return next;
+  }, []);
+
+  return {
+    settings,
+    loading,
+    error,
+    refresh,
+    update,
+  };
+}

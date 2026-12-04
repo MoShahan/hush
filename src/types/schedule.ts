@@ -16,3 +16,17 @@ export type QuietSchedule = {
 };
 
 export type RingerMode = 'normal' | QuietMode;
+
+/** Fields required to create a schedule (id/timestamps assigned by store). */
+export type QuietScheduleInput = {
+  name: string;
+  startMinutes: number;
+  endMinutes: number;
+  days: number[];
+  mode: QuietMode;
+  enabled?: boolean;
+};
+
+export type QuietScheduleUpdate = Partial<QuietScheduleInput> & {
+  enabled?: boolean;
+};
