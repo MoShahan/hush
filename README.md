@@ -42,6 +42,11 @@ src/app/          Expo Router screens
 src/components/   Shared UI
 src/constants/    Theme tokens
 src/hooks/        Shared hooks
+src/services/     Pure logic (schedules, etc.)
+src/stores/       Persistence / app state
+src/types/        Shared TypeScript types
+src/modules/      Native module JS bridges
+src/providers/    React context providers
 agents/           Tool-agnostic agent guidance (AGENTS, SKILLS, RULES)
 ```
 
