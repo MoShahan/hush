@@ -5,6 +5,7 @@ web-build
 android
 ios
 coverage
+*.snap
 package-lock.json
 .gitignore
 .agents

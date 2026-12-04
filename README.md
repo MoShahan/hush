@@ -30,7 +30,8 @@ Useful scripts:
 
 ```bash
 npm run lint
-npx tsc --noEmit
+npm run typecheck
+npm test
 npx expo run:android   # after native modules are added
 ```
 
