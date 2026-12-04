@@ -19,7 +19,13 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": ["SCHEDULE_EXACT_ALARM", "POST_NOTIFICATIONS"]
+      "permissions": [
+        "ACCESS_NOTIFICATION_POLICY",
+        "SCHEDULE_EXACT_ALARM",
+        "POST_NOTIFICATIONS",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE"
+      ]
     },
     "web": {
       "output": "server",
@@ -44,7 +50,8 @@
           "defaultChannel": "quiet-status",
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "./modules/hush-ringer/app.plugin.js"
     ],
     "experiments": {
       "typedRoutes": true,

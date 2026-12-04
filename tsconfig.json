@@ -5,7 +5,9 @@
     "types": ["jest"],
     "paths": {
       "@/*": ["./src/*"],
-      "@/assets/*": ["./assets/*"]
+      "@/assets/*": ["./assets/*"],
+      "hush-ringer": ["./modules/hush-ringer/index.ts"],
+      "hush-ringer/*": ["./modules/hush-ringer/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
