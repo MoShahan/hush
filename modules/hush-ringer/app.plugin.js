@@ -2,7 +2,7 @@ const { AndroidConfig, createRunOncePlugin } = require('expo/config-plugins');
 
 /**
  * Ensures Android permissions required for ringer / DND / exact quiet scheduling.
- * CNG-safe — never hand-edit android/.
+ * CNG-safe - never hand-edit android/.
  */
 const withHushRinger = (config) => {
   return AndroidConfig.Permissions.withPermissions(config, [

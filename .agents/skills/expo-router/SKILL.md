@@ -40,7 +40,7 @@ See `./references/route-structure.md` for detailed route conventions.
 ## Library Preferences
 
 - `Color` from `expo-router` for native semantic colors, not raw `PlatformColor` (type-safe, auto-adapts to light/dark). See `expo-native-ui` for the full color palette pattern.
-- In SDK 56+, never import from `@react-navigation/*` directly — use `expo-router/react-navigation` instead (covers `@react-navigation/native`, `/core`, `/elements`, `/routers`)
+- In SDK 56+, never import from `@react-navigation/*` directly - use `expo-router/react-navigation` instead (covers `@react-navigation/native`, `/core`, `/elements`, `/routers`)
 
 ## Behavior
 
@@ -168,11 +168,11 @@ A standard app layout with tabs and stacks inside each tab:
 
 ```
 app/
-  _layout.tsx — <NativeTabs />
+  _layout.tsx - <NativeTabs />
   (index,search)/
-    _layout.tsx — <Stack />
-    index.tsx — Main list
-    search.tsx — Search view
+    _layout.tsx - <Stack />
+    index.tsx - Main list
+    search.tsx - Search view
 ```
 
 ```tsx

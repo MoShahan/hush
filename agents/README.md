@@ -2,7 +2,7 @@
 
 Tool-agnostic guidance for any coding agent (VS Code, Cursor, Claude Code, Codex, and others).
 
-**Canonical source for Hush project guidance:** this `agents/` folder — not `.claude/`, not `.cursor/`.
+**Canonical source for Hush project guidance:** this `agents/` folder - not `.claude/`, not `.cursor/`.
 
 | File                     | Purpose                                                |
 | ------------------------ | ------------------------------------------------------ |

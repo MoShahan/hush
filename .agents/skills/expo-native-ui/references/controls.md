@@ -2,7 +2,7 @@
 
 Native iOS controls provide built-in haptics, accessibility, and platform-appropriate styling.
 
-> **Prefer `@expo/ui` for these controls.** Its `Slider`, `Switch`, `DateTimePicker`, `Menu`, and segmented pickers render as real SwiftUI / Jetpack Compose and follow platform design conventions automatically — recommended over the React Native controls below. See the **`expo-ui`** skill; use the React Native controls below as a fallback when you're not using `@expo/ui`.
+> **Prefer `@expo/ui` for these controls.** Its `Slider`, `Switch`, `DateTimePicker`, `Menu`, and segmented pickers render as real SwiftUI / Jetpack Compose and follow platform design conventions automatically - recommended over the React Native controls below. See the **`expo-ui`** skill; use the React Native controls below as a fallback when you're not using `@expo/ui`.
 
 ## Switch
 
@@ -17,7 +17,7 @@ const [enabled, setEnabled] = useState(false);
 <Switch value={enabled} onValueChange={setEnabled} />;
 ```
 
-Don't recolor the Switch — native styling adapts to dark mode automatically.
+Don't recolor the Switch - native styling adapts to dark mode automatically.
 
 ## Segmented Control
 
@@ -38,9 +38,9 @@ const [index, setIndex] = useState(0);
 
 ### Rules
 
-- Maximum 4 options — use a picker for more
+- Maximum 4 options - use a picker for more
 - Keep labels short (1-2 words)
-- Avoid custom colors — native styling adapts to dark mode
+- Avoid custom colors - native styling adapts to dark mode
 
 ### With Icons (iOS 14+)
 
@@ -106,9 +106,9 @@ const [date, setDate] = useState(new Date());
 
 ### Modes
 
-- `date` — Date only
-- `time` — Time only
-- `datetime` — Date and time
+- `date` - Date only
+- `time` - Time only
+- `datetime` - Date and time
 
 ### Display Styles
 
@@ -222,10 +222,10 @@ const [selected, setSelected] = useState("js");
 
 ## Best Practices
 
-- **Haptics**: Switch and DateTimePicker have built-in haptics — don't add extra
-- **No native Stepper**: React Native has no `Stepper` component — compose increment/decrement from two Buttons or a numeric TextInput
+- **Haptics**: Switch and DateTimePicker have built-in haptics - don't add extra
+- **No native Stepper**: React Native has no `Stepper` component - compose increment/decrement from two Buttons or a numeric TextInput
 - **Accessibility**: Native controls have proper accessibility labels by default
-- **Dark Mode**: Avoid custom colors — native styling adapts automatically
+- **Dark Mode**: Avoid custom colors - native styling adapts automatically
 - **Spacing**: Use consistent padding around controls (12-16pt)
 - **Labels**: Place labels above or to the left of controls
 - **Grouping**: Group related controls in sections with headers

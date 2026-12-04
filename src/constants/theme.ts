@@ -1,5 +1,5 @@
 /**
- * Hush design tokens — single source of truth for color, space, type, and radius.
+ * Hush design tokens - single source of truth for color, space, type, and radius.
  * Accent: deep teal (#0F766E family). Prefer these tokens over hardcoded values.
  */
 
@@ -110,7 +110,7 @@ export const Typography = {
     lineHeight: 44,
     fontWeight: '700' as const,
   },
-  /** Large schedule times — use tabular nums where supported. */
+  /** Large schedule times - use tabular nums where supported. */
   time: {
     fontSize: 32,
     lineHeight: 38,

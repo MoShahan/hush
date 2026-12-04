@@ -1,6 +1,6 @@
 # Hush
 
-Android-first app that puts your phone on **silent** or **vibrate** during schedules you set — work hours, class, sleep — so you do not have to remember.
+Android-first app that puts your phone on **silent** or **vibrate** during schedules you set - work hours, class, sleep - so you do not have to remember.
 
 Offline-only. No accounts. Data stays on the device.
 

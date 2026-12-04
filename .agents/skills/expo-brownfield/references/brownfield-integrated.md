@@ -1,6 +1,6 @@
 # Brownfield: Integrated Approach
 
-Add React Native and Expo directly to the existing native project's build system — Gradle on Android, CocoaPods on iOS — the same way you would add any other library. The native project gains React Native capabilities while keeping a single, unified build.
+Add React Native and Expo directly to the existing native project's build system - Gradle on Android, CocoaPods on iOS - the same way you would add any other library. The native project gains React Native capabilities while keeping a single, unified build.
 
 ## When to use
 
@@ -13,10 +13,10 @@ If the native team must not need Node, Yarn, or React Native tooling, use [./bro
 
 ## Prerequisites
 
-- **An Expo/React Native version pair compatible with the host** — check [version compatibility](./version-compatibility.md) before editing the host. Use the selected SDK's native template and installed APIs; do not infer the minimum version of integrated brownfield from the separate `expo-brownfield` package.
-- **Node.js (LTS)** — runs JavaScript and the Expo CLI.
+- **An Expo/React Native version pair compatible with the host** - check [version compatibility](./version-compatibility.md) before editing the host. Use the selected SDK's native template and installed APIs; do not infer the minimum version of integrated brownfield from the separate `expo-brownfield` package.
+- **Node.js (LTS)** - runs JavaScript and the Expo CLI.
 - The existing package manager and lockfile (commands below use Yarn as an example).
-- **Xcode and CocoaPods** (iOS) — use the host's Gemfile/Bundler setup when available.
+- **Xcode and CocoaPods** (iOS) - use the host's Gemfile/Bundler setup when available.
 
 ---
 
@@ -28,7 +28,7 @@ Create the Expo project inside or alongside the existing native project, using t
 npx --yes @expo/agent-cli@latest new my-project --template blank@latest
 ```
 
-For TypeScript, install `typescript` and `@types/react` with `npx --yes @expo/agent-cli@latest install`, then use the explicit entry point in [feature integration](./feature-integration.md#register-the-component-that-receives-input). The JS entry point registers a root component under the name `"main"` — this name must match the `moduleName` referenced from the native side later.
+For TypeScript, install `typescript` and `@types/react` with `npx --yes @expo/agent-cli@latest install`, then use the explicit entry point in [feature integration](./feature-integration.md#register-the-component-that-receives-input). The JS entry point registers a root component under the name `"main"` - this name must match the `moduleName` referenced from the native side later.
 
 ## 2) Establish the project layout
 
@@ -331,7 +331,7 @@ target 'MyApp' do
 end
 ```
 
-The `16.4` fallback and prebuilt settings match the SDK 57 template; retain a higher host/module requirement and use the selected SDK's minimum for other versions. Replace `'MyApp'` with the existing Xcode target name. The `:app_path` value tells `use_react_native!` where the JS app lives — set it to the absolute path of your Expo project root if you are in a monorepo.
+The `16.4` fallback and prebuilt settings match the SDK 57 template; retain a higher host/module requirement and use the selected SDK's minimum for other versions. Replace `'MyApp'` with the existing Xcode target name. The `:app_path` value tells `use_react_native!` where the JS app lives - set it to the absolute path of your Expo project root if you are in a monorepo.
 
 Create `ios/Podfile.properties.json` alongside the Podfile (defaults are fine):
 
@@ -538,8 +538,8 @@ Build and run the native app normally (Android Studio / Xcode). Navigate to your
 
 ### Development vs. production
 
-- **Development** — Metro serves the JS bundle with hot reloading over HTTP. Debug builds use the Metro URL via `RCTBundleURLProvider` (iOS) or the dev server detection in `ReactActivity` (Android).
-- **Production** — Metro is not used. The configured Gradle/Xcode build phases invoke `export:embed`. Stop Metro and run the host in Release; verify input, result, dismissal, and reopening as in [feature integration](./feature-integration.md#acceptance-scenario).
+- **Development** - Metro serves the JS bundle with hot reloading over HTTP. Debug builds use the Metro URL via `RCTBundleURLProvider` (iOS) or the dev server detection in `ReactActivity` (Android).
+- **Production** - Metro is not used. The configured Gradle/Xcode build phases invoke `export:embed`. Stop Metro and run the host in Release; verify input, result, dismissal, and reopening as in [feature integration](./feature-integration.md#acceptance-scenario).
 
 For Metro connection issues, build failures, missing modules, or arch mismatches, see [./troubleshooting.md](./troubleshooting.md).
 
@@ -547,6 +547,6 @@ For Metro connection issues, build failures, missing modules, or arch mismatches
 
 ## Related references
 
-- [./brownfield-isolated.md](./brownfield-isolated.md) — Alternative: ship RN as a prebuilt AAR/XCFramework.
-- [./comparison.md](./comparison.md) — Decide between isolated and integrated.
-- [./troubleshooting.md](./troubleshooting.md) — Common Metro, build, and integration issues.
+- [./brownfield-isolated.md](./brownfield-isolated.md) - Alternative: ship RN as a prebuilt AAR/XCFramework.
+- [./comparison.md](./comparison.md) - Decide between isolated and integrated.
+- [./troubleshooting.md](./troubleshooting.md) - Common Metro, build, and integration issues.

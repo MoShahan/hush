@@ -17,7 +17,7 @@ First inspect the failing build step and the dependency/configuration diff.
 
 **Symptom:** Compilation succeeds but a module throws "Native module cannot be null" / "Cannot find native module 'X'" at runtime.
 
-- Install with `npx --yes @expo/agent-cli@latest install <package>` rather than plain `yarn add` — `expo install` picks the version compatible with the current SDK.
+- Install with `npx --yes @expo/agent-cli@latest install <package>` rather than plain `yarn add` - `expo install` picks the version compatible with the current SDK.
 - After installing a new module, rebuild the native app. Autolinking runs at native build time, not at JS bundle time.
 - For the **isolated approach**, you must re-run `npx expo-brownfield build:android|ios` after adding a module, and republish/re-embed the new artifact.
 
@@ -28,7 +28,7 @@ First inspect the failing build step and the dependency/configuration diff.
 - Ensure the device or emulator can reach the dev machine. The Android emulator can talk to the host via `10.0.2.2`; physical devices need a reachable LAN IP.
 - For physical Android devices on USB: `adb reverse tcp:8081 tcp:8081`.
 - Confirm Metro is actually running: `npx --yes @expo/agent-cli@latest status` from the Expo project reports the dev server. If none is running, start it with `npx --yes @expo/agent-cli@latest start` (or `yarn start` from the workspace root).
-- Verify the debug `AndroidManifest.xml` enables cleartext traffic — Android 9+ blocks HTTP by default. The debug variant should include `android:usesCleartextTraffic="true"` on `<application>`, or a `network_security_config` allowing the dev server.
+- Verify the debug `AndroidManifest.xml` enables cleartext traffic - Android 9+ blocks HTTP by default. The debug variant should include `android:usesCleartextTraffic="true"` on `<application>`, or a `network_security_config` allowing the dev server.
 - iOS simulator: Metro should be reachable at `localhost:8081`. If it is not, check that ATS exceptions are still in place in `Info.plist` for `localhost` (the Expo template ships this by default).
 
 ## iOS XCFramework signing (isolated approach)
@@ -44,7 +44,7 @@ First inspect the failing build step and the dependency/configuration diff.
 **Symptom:** "Building for iOS Simulator, but the linked library was built for iOS" or "Undefined symbols for architecture arm64".
 
 - The XCFramework includes both device and simulator slices. If a slice is missing, rebuild on the missing platform. The `expo-brownfield build:ios` command produces both by default.
-- On Apple Silicon simulators, do **not** set `EXCLUDED_ARCHS = arm64` for the simulator configuration — Apple Silicon simulators require `arm64`. The classic Rosetta-only exclusion is no longer correct.
+- On Apple Silicon simulators, do **not** set `EXCLUDED_ARCHS = arm64` for the simulator configuration - Apple Silicon simulators require `arm64`. The classic Rosetta-only exclusion is no longer correct.
 
 ## Android `mavenLocal()` not found (isolated approach)
 
@@ -78,7 +78,7 @@ First check the selected SDK's Node, Xcode, and minimum OS requirements in [vers
 
 - Re-run `npx --yes @expo/agent-cli@latest install --fix` in the Expo project to align native module versions.
 - Isolated: regenerate only the CNG-owned producer if needed, rebuild its artifact, and update the host dependency. Integrated: apply native upgrade diffs to the existing host and reinstall pods; preserve its source files and project configuration.
-- Compare the new `templates/expo-template-bare-minimum` for the target SDK against your customized native files — Expo occasionally changes Gradle plugin names, Podfile helpers, or AppDelegate entry points across SDKs.
+- Compare the new `templates/expo-template-bare-minimum` for the target SDK against your customized native files - Expo occasionally changes Gradle plugin names, Podfile helpers, or AppDelegate entry points across SDKs.
 
 ## Result missing, duplicate callbacks, or a sheet that will not close
 

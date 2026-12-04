@@ -112,9 +112,9 @@ Fields that matter for health assessment:
 
 ### Errors
 
-- `Could not find any updates with group ID: "<id>"` — group doesn't exist or you lack access.
-- `Update group "<id>" has no ios update (available platforms: android)` — `--platform ios` was used but the group wasn't published for iOS.
-- `EAS Update insights is not supported by this version of eas-cli. Please upgrade ...` — retry with `npx --yes eas-cli@latest` from Expo's official package after checking its resolved version and command help; report the incompatibility if it persists.
+- `Could not find any updates with group ID: "<id>"` - group doesn't exist or you lack access.
+- `Update group "<id>" has no ios update (available platforms: android)` - `--platform ios` was used but the group wasn't published for iOS.
+- `EAS Update insights is not supported by this version of eas-cli. Please upgrade ...` - retry with `npx --yes eas-cli@latest` from Expo's official package after checking its resolved version and command help; report the incompatibility if it persists.
 
 ## `eas update:view <groupId> --insights`
 
@@ -129,7 +129,7 @@ npx --yes eas-cli@latest update:view 03d5dfcf-... --insights --days 30
 npx --yes eas-cli@latest update:view 03d5dfcf-... --json --insights
 ```
 
-Without `--insights`, `update:view` behaves exactly as before — no JSON shape change for existing consumers. The `--days` / `--start` / `--end` flags only apply when `--insights` is set; passing them alone errors.
+Without `--insights`, `update:view` behaves exactly as before - no JSON shape change for existing consumers. The `--days` / `--start` / `--end` flags only apply when `--insights` is set; passing them alone errors.
 
 ## `eas channel:insights --channel <name> --runtime-version <version>`
 
@@ -165,8 +165,8 @@ Fields that matter:
 
 ### Errors
 
-- `Could not find channel with the name <name>` — typo or wrong account.
-- "No update launches recorded" in the table / empty `mostPopularUpdates` in JSON — no OTA update has been launched for that channel + runtime yet. Usually means the channel is still serving the embedded build only.
+- `Could not find channel with the name <name>` - typo or wrong account.
+- "No update launches recorded" in the table / empty `mostPopularUpdates` in JSON - no OTA update has been launched for that channel + runtime yet. Usually means the channel is still serving the embedded build only.
 
 ## Common workflows
 
@@ -212,7 +212,7 @@ npx --yes eas-cli@latest update:insights "$GROUP_ID" --days 1 --json --non-inter
 npx --yes eas-cli@latest update:view "$GROUP_ID" --insights --days 30
 ```
 
-Human-readable group details plus 30 days of launches/failures per platform — suitable for pasting into a changelog or incident review.
+Human-readable group details plus 30 days of launches/failures per platform - suitable for pasting into a changelog or incident review.
 
 ## Output tips
 

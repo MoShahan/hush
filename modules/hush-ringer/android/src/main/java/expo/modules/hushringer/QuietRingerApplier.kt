@@ -17,7 +17,7 @@ internal object QuietRingerApplier {
     notify: Boolean = true,
   ) {
     if (!hasDndAccess(context)) {
-      Log.w(TAG, "Skipping quiet transition — DND access not granted")
+      Log.w(TAG, "Skipping quiet transition - DND access not granted")
       return
     }
 
@@ -58,7 +58,7 @@ internal object QuietRingerApplier {
     val active =
       QuietScheduleEvaluator.resolveActiveQuietMode(schedules, System.currentTimeMillis())
         ?: return
-    // Silent catch-up after reboot — avoid a notification storm on every boot.
+    // Silent catch-up after reboot - avoid a notification storm on every boot.
     applyTransition(context, active.second.firstOrNull(), active.first, notify = false)
   }
 

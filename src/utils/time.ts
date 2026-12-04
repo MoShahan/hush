@@ -15,9 +15,9 @@ export function formatMinutes(total: number): string {
   return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
 }
 
-/** Compact range label for lists (`22:00 – 06:00 · overnight`). */
+/** Compact range label for lists (`22:00 - 06:00 · overnight`). */
 export function formatTimeRange(startMinutes: number, endMinutes: number): string {
-  const range = `${formatMinutes(startMinutes)} – ${formatMinutes(endMinutes)}`;
+  const range = `${formatMinutes(startMinutes)} - ${formatMinutes(endMinutes)}`;
   if (startMinutes === endMinutes) {
     return `${range} · all day`;
   }
@@ -33,7 +33,7 @@ export function overnightRangeHint(startMinutes: number, endMinutes: number): st
     return 'Runs for 24 hours from the start time.';
   }
   if (isOvernight(startMinutes, endMinutes)) {
-    return 'Ends the next morning — overnight quiet window.';
+    return 'Ends the next morning - overnight quiet window.';
   }
   return null;
 }

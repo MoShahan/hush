@@ -2,7 +2,7 @@
 
 EAS Observe collects app performance telemetry and custom events from Expo apps and exposes them through the `eas observe:*` commands. The CLI changes between releases, so treat `--help` as the source of truth: run `eas observe --help` to list the commands the installed CLI has, and `eas observe:<command> --help` for a command's current flags.
 
-> Source: https://docs.expo.dev/eas/observe/eas-cli/ — the canonical CLI page. This reference adds table layouts, JSON output shapes, and pagination details that the docs page does not cover.
+> Source: https://docs.expo.dev/eas/observe/eas-cli/ - the canonical CLI page. This reference adds table layouts, JSON output shapes, and pagination details that the docs page does not cover.
 
 ## Commands Overview
 
@@ -11,7 +11,7 @@ EAS Observe collects app performance telemetry and custom events from Expo apps 
 | `npx --yes eas-cli@latest observe:metrics-summary` | Per-version statistical aggregates for startup and navigation metrics (median, p90, etc.) |
 | `npx --yes eas-cli@latest observe:metrics` | Individual metric samples ordered by value or timestamp (paginated) |
 | `npx --yes eas-cli@latest observe:routes` | Per-route statistical aggregates for navigation metrics (Nav Cold TTR, Nav Warm TTR, Nav TTI) |
-| `npx --yes eas-cli@latest observe:events` | Custom events emitted by the app via `logEvent` — name summary, all events, or filtered by event name (paginated) |
+| `npx --yes eas-cli@latest observe:events` | Custom events emitted by the app via `logEvent` - name summary, all events, or filtered by event name (paginated) |
 | `npx --yes eas-cli@latest observe:session` | Full timeline of metric events, log events, and trace spans for one session |
 | `npx --yes eas-cli@latest observe:versions` | App version hierarchy with build numbers, OTA update IDs, and event counts |
 | `npx --yes eas-cli@latest observe:errors` | Error groups by fingerprint; `--fingerprint <id>` lists one group's occurrences with stack traces |
@@ -21,15 +21,15 @@ EAS Observe collects app performance telemetry and custom events from Expo apps 
 
 All commands take these flags:
 
-- `--project-id <id>` — run against a specific project without needing a project directory. When passed, the command will not try to create a new EAS project where one is unneeded.
-- `--json` — machine-readable output (implies `--non-interactive`)
-- `--non-interactive` — fail instead of prompting
+- `--project-id <id>` - run against a specific project without needing a project directory. When passed, the command will not try to create a new EAS project where one is unneeded.
+- `--json` - machine-readable output (implies `--non-interactive`)
+- `--non-interactive` - fail instead of prompting
 
 All commands **except `observe:event` and `observe:trace`** also take these flags:
 
-- `--start <ISO date>` and `--end <ISO date>` — explicit time range
-- `--days <N>` — show data from the last N days (mutually exclusive with `--start`/`--end`, minimum 1)
-- `--environment <name>` — filter by environment, for example `production` or `development`
+- `--start <ISO date>` and `--end <ISO date>` - explicit time range
+- `--days <N>` - show data from the last N days (mutually exclusive with `--start`/`--end`, minimum 1)
+- `--environment <name>` - filter by environment, for example `production` or `development`
 
 `--platform <android|ios|ipados|macos|tvos|apple>` (default: all) is on every command **except `observe:session`, `observe:event`, and `observe:trace`**, which are scoped to one session, event, or trace already. `apple` covers iOS, iPadOS, tvOS, and macOS.
 
@@ -94,7 +94,7 @@ Emitted only when a navigation integration is enabled (SDK 56+). Measured per ro
 | `nav_warm_ttr` | `expo.navigation.warm_ttr` | Nav Warm TTR |
 | `nav_tti` | `expo.navigation.tti` | Nav TTI |
 
-**Which command takes which alias.** `observe:metrics` (positional argument) and `observe:metrics-summary --metric` accept **all nine** aliases — startup and navigation. `observe:routes --metric` accepts only the three navigation aliases. Use the `nav_` prefix everywhere; there are no bare `cold_ttr` / `warm_ttr` aliases.
+**Which command takes which alias.** `observe:metrics` (positional argument) and `observe:metrics-summary --metric` accept **all nine** aliases - startup and navigation. `observe:routes --metric` accepts only the three navigation aliases. Use the `nav_` prefix everywhere; there are no bare `cold_ttr` / `warm_ttr` aliases.
 
 `observe:metrics` also accepts a full metric name in place of an alias, for example `npx --yes eas-cli@latest observe:metrics expo.app_startup.tti`. `observe:routes` accepts full navigation names the same way. The `--metric` flags on `metrics-summary` and `routes` are strict oclif options, so they take aliases only.
 
@@ -109,7 +109,7 @@ npx --yes eas-cli@latest observe:metrics-summary
 # Single metric
 npx --yes eas-cli@latest observe:metrics-summary --metric tti
 
-# Multiple metrics — each renders as its own table
+# Multiple metrics - each renders as its own table
 npx --yes eas-cli@latest observe:metrics-summary --metric tti --metric cold_launch
 
 # Navigation metrics aggregate per version here, per route in observe:routes
@@ -122,7 +122,7 @@ npx --yes eas-cli@latest observe:metrics-summary --metric tti --stat median --st
 npx --yes eas-cli@latest observe:metrics-summary --metric tti --days 14 --platform ios
 ```
 
-**Stat flags:** exactly `min`, `median`, `max`, `average`, `p80`, `p90`, `p99`, `eventCount`. This command takes **no aliases** — `med`, `avg`, and `count` are rejected here (they work only on `observe:routes`).
+**Stat flags:** exactly `min`, `median`, `max`, `average`, `p80`, `p90`, `p99`, `eventCount`. This command takes **no aliases** - `med`, `avg`, and `count` are rejected here (they work only on `observe:routes`).
 
 **Default stats:** `median` + `eventCount` in the table; all eight in JSON.
 
@@ -172,20 +172,20 @@ npx --yes eas-cli@latest observe:metrics nav_tti --sort slowest
 # Filter by version or update, sort by slowest
 npx --yes eas-cli@latest observe:metrics tti --app-version 1.2.0 --sort slowest --limit 20
 
-# Pagination — pass the endCursor from the previous run
+# Pagination - pass the endCursor from the previous run
 npx --yes eas-cli@latest observe:metrics tti --after <cursor>
 ```
 
 **Sample-specific flags:**
-- `--sort <oldest|newest|slowest|fastest>` — defaults to `oldest`
-- `--limit <N>` — samples per page (default 10, max 100)
-- `--after <cursor>` — pagination cursor from the previous run
-- `--app-version <version>` — filter by app version string
-- `--build-number <number>` — filter by app build number
-- `--update-id <id>` — filter by EAS update ID
+- `--sort <oldest|newest|slowest|fastest>` - defaults to `oldest`
+- `--limit <N>` - samples per page (default 10, max 100)
+- `--after <cursor>` - pagination cursor from the previous run
+- `--app-version <version>` - filter by app version string
+- `--build-number <number>` - filter by app build number
+- `--update-id <id>` - filter by EAS update ID
 
 **Table layout:**
-- Summary header shows the metric name, time range, and total sample count across all versions (e.g. `TTI samples for the last 60 days — 1,234 total events`)
+- Summary header shows the metric name, time range, and total sample count across all versions (e.g. `TTI samples for the last 60 days - 1,234 total events`)
 - Columns: Value, App Version (with build number), Update (only when any sample has one), Platform, Device, Country, Timestamp
 - When `hasNextPage` is true, prints `Next page: --after <endCursor>` hint below the table
 - JSON output also includes `sessionId`, `easClientId`, and a `customParams` object per sample
@@ -210,19 +210,19 @@ npx --yes eas-cli@latest observe:routes --app-version 1.2.0 --build-number 42
 # Narrow to specific routes (repeat the flag for multiple routes)
 npx --yes eas-cli@latest observe:routes --route-name /new --route-name /settings
 
-# Pagination — each platform has its own cursor; pass the relevant endCursor
+# Pagination - each platform has its own cursor; pass the relevant endCursor
 npx --yes eas-cli@latest observe:routes --after <cursor>
 ```
 
 **Routes-specific flags:**
-- `--metric <nav_cold_ttr|nav_warm_ttr|nav_tti>` — navigation metric(s) to display, can be repeated. Defaults to all three.
-- `--stat <median|p90|count>` — statistic(s) per metric. Aliases: `med` → `median`, `event_count` / `eventCount` → `count`.
-- `--limit <N>` — routes per page (default **50**, max **200**, different from `metrics`/`events` which default to 10).
-- `--after <cursor>` — pagination cursor from the previous run.
-- `--app-version <version>` — filter by app version string.
-- `--build-number <number>` — filter by app build number.
-- `--route-name <name>` — filter by route name. Repeatable; only the listed routes are returned across both platforms. Duplicates are de-duplicated; omitting the flag returns all routes.
-- `--update-id <id>` — filter by EAS update ID.
+- `--metric <nav_cold_ttr|nav_warm_ttr|nav_tti>` - navigation metric(s) to display, can be repeated. Defaults to all three.
+- `--stat <median|p90|count>` - statistic(s) per metric. Aliases: `med` → `median`, `event_count` / `eventCount` → `count`.
+- `--limit <N>` - routes per page (default **50**, max **200**, different from `metrics`/`events` which default to 10).
+- `--after <cursor>` - pagination cursor from the previous run.
+- `--app-version <version>` - filter by app version string.
+- `--build-number <number>` - filter by app build number.
+- `--route-name <name>` - filter by route name. Repeatable; only the listed routes are returned across both platforms. Duplicates are de-duplicated; omitting the flag returns all routes.
+- `--update-id <id>` - filter by EAS update ID.
 
 **Default stats:** `median` + `count` in the table; `median`, `p90`, `count` in JSON.
 
@@ -280,20 +280,20 @@ npx --yes eas-cli@latest observe:events login_failed --after <cursor>
 ```
 
 **Events-specific flags:**
-- `--all-events` — when no event name argument is given, list all events instead of the name summary. Cannot be combined with an event name argument.
-- `--session-id <id>` — filter to events from a single session (events-only). With no event name argument, this lists the session's events instead of the event-name summary. For the full timeline — metrics as well as log events — use `observe:session`.
-- `--app-version <version>` — filter by app version string
-- `--build-number <number>` — filter by app build number
-- `--update-id <id>` — filter by EAS update ID
-- `--limit <N>` — events per page (default 10, max 100)
-- `--after <cursor>` — pagination cursor
+- `--all-events` - when no event name argument is given, list all events instead of the name summary. Cannot be combined with an event name argument.
+- `--session-id <id>` - filter to events from a single session (events-only). With no event name argument, this lists the session's events instead of the event-name summary. For the full timeline - metrics as well as log events - use `observe:session`.
+- `--app-version <version>` - filter by app version string
+- `--build-number <number>` - filter by app build number
+- `--update-id <id>` - filter by EAS update ID
+- `--limit <N>` - events per page (default 10, max 100)
+- `--after <cursor>` - pagination cursor
 
 **Table layout (event listings):**
 - Summary header: `<event-name> events <time range>` or `Custom events <time range>` for `--all-events`, with a total event count when available
 - Columns: Timestamp, Event (only when listing across multiple names), Severity (only when at least one event in the page has a severity), App Version (with build number), Platform, Device, Country
 - `Next page: --after <endCursor>` hint below the table when there is a next page
 
-**Empty-result helper:** if a specific event name is queried and returns no events, the command prints a yellow `No events found matching "<name>"` warning followed by the available event names + counts in the same time range — useful for fixing typos.
+**Empty-result helper:** if a specific event name is queried and returns no events, the command prints a yellow `No events found matching "<name>"` warning followed by the available event names + counts in the same time range - useful for fixing typos.
 
 **Truncation note:** the event-names summary may flag `Result is truncated; not all event names are shown.` when there are more names than the server returns in a single response.
 
@@ -329,7 +329,7 @@ The name-summary mode returns `{ "names": [{ "eventName": "...", "count": 123 }]
 
 ## `eas observe:session`
 
-Shows the full timeline of metric events, log events, and trace spans for a single session — the CLI equivalent of the dashboard's session view. Use it after `observe:metrics` surfaces a slow sample: take that sample's `sessionId` (present in `--json` output) and replay everything that session recorded.
+Shows the full timeline of metric events, log events, and trace spans for a single session - the CLI equivalent of the dashboard's session view. Use it after `observe:metrics` surfaces a slow sample: take that sample's `sessionId` (present in `--json` output) and replay everything that session recorded.
 
 ```bash
 # Interactive: pick a metric, then pick a session from the candidate list
@@ -343,9 +343,9 @@ npx --yes eas-cli@latest observe:session --event-name tti --sort slowest --days 
 ```
 
 **Session-specific flags:**
-- `[SESSIONID]` — positional. Omit it in interactive mode to choose from a list. **Required in non-interactive mode**, including under `--json`.
-- `--event-name <name>` — metric or log event used to build the candidate session list (for example `tti`, `cold_launch`, `login_pressed`). Prompts when omitted in interactive mode.
-- `--sort <slowest|fastest|newest|oldest>` — orders the candidate events. Prompts when omitted in interactive mode. No default, unlike `observe:metrics`.
+- `[SESSIONID]` - positional. Omit it in interactive mode to choose from a list. **Required in non-interactive mode**, including under `--json`.
+- `--event-name <name>` - metric or log event used to build the candidate session list (for example `tti`, `cold_launch`, `login_pressed`). Prompts when omitted in interactive mode.
+- `--sort <slowest|fastest|newest|oldest>` - orders the candidate events. Prompts when omitted in interactive mode. No default, unlike `observe:metrics`.
 
 **The picker flags and the session ID are mutually exclusive.** `--event-name`, `--sort`, `--days`, `--start`, and `--end` describe how to *find* a session, so passing any of them together with a session ID throws. Query a known session with the ID alone.
 
@@ -381,11 +381,11 @@ npx --yes eas-cli@latest observe:errors --fingerprint <fingerprint>
 ```
 
 **Errors-specific flags:**
-- `--fingerprint <value>` — show the occurrences of this error group instead of the grouped summary
-- `--severity <fatal|error>` — filter by severity (ignored when `--fingerprint` is set)
-- `--app-version <version>`, `--build-number <number>`, `--update-id <id>` — filter by version, build, or EAS update
-- `--limit <N>` — occurrences per page (default 10, max 100). Requires `--fingerprint`.
-- `--after <cursor>` — pagination cursor. Requires `--fingerprint`.
+- `--fingerprint <value>` - show the occurrences of this error group instead of the grouped summary
+- `--severity <fatal|error>` - filter by severity (ignored when `--fingerprint` is set)
+- `--app-version <version>`, `--build-number <number>`, `--update-id <id>` - filter by version, build, or EAS update
+- `--limit <N>` - occurrences per page (default 10, max 100). Requires `--fingerprint`.
+- `--after <cursor>` - pagination cursor. Requires `--fingerprint`.
 
 `--limit` or `--after` without `--fingerprint` fails with an error. The grouped summary has no pagination.
 
@@ -411,18 +411,18 @@ npx --yes eas-cli@latest observe:traces --session-id <session-id>
 ```
 
 **Traces-specific flags:**
-- `--name <name>` — span name, such as `GET` (repeatable)
-- `--kind <client|consumer|internal|producer|server|unspecified>` — span kind (repeatable)
-- `--status <error|ok|unset>` — span status (repeatable)
-- `--host <host>` — request host (repeatable)
-- `--http-status <code>` — HTTP response status code (repeatable)
-- `--min-duration <ms>` — only spans that took at least this many milliseconds
-- `--root-only` — only spans with no parent
-- `--session-id <id>` — only spans from one session
-- `--all-spans` — list individual spans even with no span filter
-- `--app-version <version>`, `--build-number <number>`, `--update-id <id>` — filter by version, build, or EAS update
-- `--limit <N>` — spans per page (default 20, max 100)
-- `--after <cursor>` — pagination cursor. It also selects the span list.
+- `--name <name>` - span name, such as `GET` (repeatable)
+- `--kind <client|consumer|internal|producer|server|unspecified>` - span kind (repeatable)
+- `--status <error|ok|unset>` - span status (repeatable)
+- `--host <host>` - request host (repeatable)
+- `--http-status <code>` - HTTP response status code (repeatable)
+- `--min-duration <ms>` - only spans that took at least this many milliseconds
+- `--root-only` - only spans with no parent
+- `--session-id <id>` - only spans from one session
+- `--all-spans` - list individual spans even with no span filter
+- `--app-version <version>`, `--build-number <number>`, `--update-id <id>` - filter by version, build, or EAS update
+- `--limit <N>` - spans per page (default 20, max 100)
+- `--after <cursor>` - pagination cursor. It also selects the span list.
 
 ## `eas observe:trace`
 

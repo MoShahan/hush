@@ -65,7 +65,7 @@ export function useSettings() {
       try {
         await syncQuietAlarms();
       } catch {
-        // Best-effort — global pause still persists even if alarms fail to sync.
+        // Best-effort - global pause still persists even if alarms fail to sync.
       }
     }
     return next;

@@ -38,9 +38,9 @@ try {
 } catch (_) {}
 
 // ---------------------------------------------------------------------------
-// Component extraction — parse `export * from './Name'` in an index.d.ts
+// Component extraction - parse `export * from './Name'` in an index.d.ts
 // ---------------------------------------------------------------------------
-// TypeScript type names that are not components — skip anything matching these suffixes
+// TypeScript type names that are not components - skip anything matching these suffixes
 const TYPE_SUFFIX = /(?:Props|Ref|Handle|Params|Config|Options|Type|Types|Value|Values|Colors|Style|Styles|Event|Events|Alignment|Animation|Spec)$/;
 
 function extractComponents(indexFile) {
@@ -57,7 +57,7 @@ function extractComponents(indexFile) {
       if (TYPE_SUFFIX.test(name)) continue;
       names.push(name);
     }
-    // export { Name, ... } from './Something'  — pick up named re-exports too
+    // export { Name, ... } from './Something'  - pick up named re-exports too
     const n = line.match(/^export \{([^}]+)\}/);
     if (n) {
       for (const part of n[1].split(',')) {
@@ -72,7 +72,7 @@ function extractComponents(indexFile) {
 }
 
 // ---------------------------------------------------------------------------
-// Modifier extraction — parse `export declare const/function <name>` in
+// Modifier extraction - parse `export declare const/function <name>` in
 // a flat modifiers/index.d.ts, optionally with the preceding JSDoc summary.
 // ---------------------------------------------------------------------------
 function extractModifiers(modifiersFile) {
@@ -116,7 +116,7 @@ function extractModifiers(modifiersFile) {
         if (inCodeBlock) continue;
         // Check @deprecated anywhere in the block (may appear after @param)
         if (kl.startsWith('* @deprecated')) { deprecated = true; continue; }
-        // Extract summary from opening prose only — stop at first non-deprecated tag
+        // Extract summary from opening prose only - stop at first non-deprecated tag
         if (!summary) {
           if (kl.startsWith('* @')) continue; // skip tags while looking for prose
           if (kl === '*/' || kl === '/**' || kl === '*') continue;
@@ -147,7 +147,7 @@ function formatModifiers(mods) {
   const lines = [];
   for (const m of mods) {
     const dep = m.deprecated ? ' [deprecated]' : '';
-    const desc = m.summary ? `  — ${m.summary}` : '';
+    const desc = m.summary ? `  - ${m.summary}` : '';
     lines.push(`  ${m.name}${dep}${desc}`);
   }
   return lines.join('\n');
@@ -169,13 +169,13 @@ const swiftuiModifiers = extractModifiers(path.join(buildRoot, 'swift-ui', 'modi
 const composeComponents = extractComponents(path.join(buildRoot, 'jetpack-compose', 'index.d.ts'));
 const composeModifiers = extractModifiers(path.join(buildRoot, 'jetpack-compose', 'modifiers', 'index.d.ts'));
 
-const docsNote = withDocs ? ' (with descriptions)' : ' (names only — run with --docs for descriptions)';
+const docsNote = withDocs ? ' (with descriptions)' : ' (names only - run with --docs for descriptions)';
 console.log(`@expo/ui ${version}${docsNote}\n`);
 
-console.log(`@expo/ui — universal (iOS + Android + web)`);
+console.log(`@expo/ui - universal (iOS + Android + web)`);
 console.log(`  Components: ${formatNames(universalComponents)}\n`);
 
-console.log(`@expo/ui/swift-ui — iOS ONLY (crashes on Android)`);
+console.log(`@expo/ui/swift-ui - iOS ONLY (crashes on Android)`);
 console.log(`  Components: ${formatNames(swiftuiComponents)}`);
 if (withDocs) {
   console.log(`  Modifiers:\n${formatModifiers(swiftuiModifiers)}`);
@@ -184,7 +184,7 @@ if (withDocs) {
 }
 console.log();
 
-console.log(`@expo/ui/jetpack-compose — Android ONLY (crashes on iOS)`);
+console.log(`@expo/ui/jetpack-compose - Android ONLY (crashes on iOS)`);
 console.log(`  Components: ${formatNames(composeComponents)}`);
 if (withDocs) {
   console.log(`  Modifiers:\n${formatModifiers(composeModifiers)}`);

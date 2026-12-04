@@ -6,7 +6,7 @@
 - Ensure to flip the camera with `mirror` to emulate social apps
 - Use liquid glass buttons on cameras
 - Icons: `arrow.triangle.2.circlepath` (flip), `photo` (gallery), `bolt` (flash)
-- Gate the camera behind an explanation screen with a Grant button (as below) — never fire the permission prompt on mount
+- Gate the camera behind an explanation screen with a Grant button (as below) - never fire the permission prompt on mount
 - Lazily request media library permission (at first save/pick)
 
 The example uses the `GlassButton` helper defined in `visual-effects.md` (Glass Buttons section).
@@ -104,7 +104,7 @@ function App() {
   const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(audioRecorder);
 
-  // Request the microphone on first record, not on mount — no prompt before user intent
+  // Request the microphone on first record, not on mount - no prompt before user intent
   const record = async () => {
     const status = await AudioModule.requestRecordingPermissionsAsync();
     if (!status.granted) {

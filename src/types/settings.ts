@@ -2,7 +2,7 @@ import type { ThemePreference } from '@/constants/theme';
 import type { RingerMode } from '@/types/schedule';
 
 export type AppSettings = {
-  /** Master pause — when false, no schedule mutes the phone. */
+  /** Master pause - when false, no schedule mutes the phone. */
   globalEnabled: boolean;
   /** Restore the pre-quiet ringer mode when a window ends. */
   restorePreviousMode: boolean;

@@ -22,8 +22,8 @@ The JavaScript bundle is **embedded inside the artifact** in release builds, so 
 
 ## Prerequisites
 
-- **Expo SDK 55 or later for this Expo toolkit** — `expo-brownfield` was introduced in SDK 55. Match package versions and native requirements to the selected SDK; this is not a minimum for historical integrated setups.
-- **Node.js (LTS)** — runs JavaScript and the Expo CLI.
+- **Expo SDK 55 or later for this Expo toolkit** - `expo-brownfield` was introduced in SDK 55. Match package versions and native requirements to the selected SDK; this is not a minimum for historical integrated setups.
+- **Node.js (LTS)** - runs JavaScript and the Expo CLI.
 - The existing package manager and lockfile. Yarn is not required.
 
 Node and the JS package manager are only needed in the environment that _builds_ the artifact. The consuming native app does not need them.
@@ -53,8 +53,8 @@ Check that the plugin registered in `app.json`; add it explicitly if the install
 
 Before picking Expo modules, audit the host app's dependencies. The artifact's libraries meet the host's at build time, and version clashes surface as duplicate-class errors or forced upgrades.
 
-- **Jetpack Compose** — `@expo/ui` re-declares recent Compose and Material3 versions, and is pulled transitively by `expo-router`. A host pinned to older Compose gets force-upgraded. Exclude it with `expo.autolinking.android.exclude` if the RN screens don't need it.
-- **OkHttp, Kotlin stdlib, Material Components** — arrive as ordinary Maven dependencies of the artifact; Gradle resolves the highest version, which can bump the host's copies.
+- **Jetpack Compose** - `@expo/ui` re-declares recent Compose and Material3 versions, and is pulled transitively by `expo-router`. A host pinned to older Compose gets force-upgraded. Exclude it with `expo.autolinking.android.exclude` if the RN screens don't need it.
+- **OkHttp, Kotlin stdlib, Material Components** - arrive as ordinary Maven dependencies of the artifact; Gradle resolves the highest version, which can bump the host's copies.
 
 When a shared library must stay at the host's version, exclude the Expo module that brings it, or (with fused publishing, below) mark the group as host-provided.
 
@@ -86,9 +86,9 @@ To override the auto-generated names, expand the plugin entry in `app.json`:
 }
 ```
 
-**iOS options** — `targetName` (XCFramework target name), `bundleIdentifier` (framework bundle ID).
+**iOS options** - `targetName` (XCFramework target name), `bundleIdentifier` (framework bundle ID).
 
-**Android options** — `libraryName` (AAR name), `group` (Maven group ID), `package` (Android package), `version` (library version), `publishing` (Maven publication targets — see [Publishing the Android AAR](#publishing-the-android-aar)).
+**Android options** - `libraryName` (AAR name), `group` (Maven group ID), `package` (Android package), `version` (library version), `publishing` (Maven publication targets - see [Publishing the Android AAR](#publishing-the-android-aar)).
 
 ### Speed up iOS builds with prebuilt Expo modules
 
@@ -105,7 +105,7 @@ SDK 57 enables precompiled Expo modules by default. For a supported SDK where an
 }
 ```
 
-When precompiled modules are detected, `build:ios` is pinned to a single flavor (`--debug` or `--release`) per package — Swift Package Manager has no per-configuration overload for `.binaryTarget(path:)`. Build once per flavor and distribute the two packages side by side.
+When precompiled modules are detected, `build:ios` is pinned to a single flavor (`--debug` or `--release`) per package - Swift Package Manager has no per-configuration overload for `.binaryTarget(path:)`. Build once per flavor and distribute the two packages side by side.
 
 ---
 
@@ -117,7 +117,7 @@ When precompiled modules are detected, `build:ios` is pinned to a single flavor 
 npx expo-brownfield build:android
 ```
 
-Produces an AAR and publishes it to the local Maven repository at `~/.m2`. The Maven coordinates come from the plugin config — e.g. `com.example:mybrownfield:1.0.0`.
+Produces an AAR and publishes it to the local Maven repository at `~/.m2`. The Maven coordinates come from the plugin config - e.g. `com.example:mybrownfield:1.0.0`.
 
 #### Publishing the Android AAR
 
@@ -181,7 +181,7 @@ The default publish flow emits one Maven coordinate per autolinked Expo module. 
 npx expo-brownfield build:android --fused --repo MavenLocal
 ```
 
-This publishes two coordinates — `{group}:{libraryName}-fused-release` and `{group}:{libraryName}-fused-debug`, which the host wires per build type:
+This publishes two coordinates - `{group}:{libraryName}-fused-release` and `{group}:{libraryName}-fused-debug`, which the host wires per build type:
 
 ```kotlin
 dependencies {
@@ -197,7 +197,7 @@ Not everything is fused: the React Native runtime, Kotlin stdlib, host-common li
 | Property                              | Effect                                                                                                                               |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `brownfield.fused.skip`               | Gradle project names to leave out of the AAR (pair with `strip-packages`).                                                           |
-| `brownfield.fused.strip-packages`     | Package prefixes to remove from `ExpoModulesPackageList` — avoids `NoClassDefFoundError` for skipped modules.                        |
+| `brownfield.fused.strip-packages`     | Package prefixes to remove from `ExpoModulesPackageList` - avoids `NoClassDefFoundError` for skipped modules.                        |
 | `brownfield.fused.androidx-fuse`      | Extra `androidx.*` groups to fuse instead of keeping external.                                                                       |
 | `brownfield.fused.exclude-transitive` | Extra groups to keep external (still declared in the POM).                                                                           |
 | `brownfield.fused.host-provided`      | Groups the host already ships (e.g. Glide, Compose): excluded from the AAR **and** from the POM, so the host's version is untouched. |
@@ -210,8 +210,8 @@ npx expo-brownfield build:ios
 
 Outputs to `./artifacts`. Set `ios.buildReactNativeFromSource` on the **`expo-brownfield` plugin**; it applies the build-properties configuration itself and can override a separate `expo-build-properties` entry. The set depends on that setting and the installed package version:
 
-- **`buildReactNativeFromSource: false`** (default on SDK 56+) — React Native is consumed as a prebuilt binary. A typical set includes: `{TargetName}.xcframework`, `React.xcframework`, `ReactNativeDependencies.xcframework`, `ExpoModulesJSI.xcframework`, and `hermesvm.xcframework`.
-- **`buildReactNativeFromSource: true`** (default on SDK 55, opt-in on SDK 56+) — React Native is compiled from source and statically linked into the brownfield framework, typically leaving: `{TargetName}.xcframework` and `hermesvm.xcframework`.
+- **`buildReactNativeFromSource: false`** (default on SDK 56+) - React Native is consumed as a prebuilt binary. A typical set includes: `{TargetName}.xcframework`, `React.xcframework`, `ReactNativeDependencies.xcframework`, `ExpoModulesJSI.xcframework`, and `hermesvm.xcframework`.
+- **`buildReactNativeFromSource: true`** (default on SDK 55, opt-in on SDK 56+) - React Native is compiled from source and statically linked into the brownfield framework, typically leaving: `{TargetName}.xcframework` and `hermesvm.xcframework`.
 
 To force source builds, configure the brownfield plugin directly in `app.json`:
 
@@ -295,11 +295,11 @@ dependencyResolutionManagement {
 
 > **Note:** `mavenLocal()` must be added under `dependencyResolutionManagement`, not the deprecated top-level `allprojects { repositories { ... } }` block.
 
-If the artifact is published to a remote Maven, declare that repository in the same `dependencyResolutionManagement` block instead — credentials follow Gradle's standard `maven { url = uri(...); credentials { username = ...; password = ... } }` form. Read the credential values from environment variables or Gradle properties outside the repository, never from literals in the build file.
+If the artifact is published to a remote Maven, declare that repository in the same `dependencyResolutionManagement` block instead - credentials follow Gradle's standard `maven { url = uri(...); credentials { username = ...; password = ... } }` form. Read the credential values from environment variables or Gradle properties outside the repository, never from literals in the build file.
 
 #### Host app requirements
 
-- **`minSdk` 24 or higher** — React Native's floor. Hosts below it fail at manifest merge with `uses-sdk:minSdkVersion XX cannot be smaller than version 24`.
+- **`minSdk` 24 or higher** - React Native's floor. Hosts below it fail at manifest merge with `uses-sdk:minSdkVersion XX cannot be smaller than version 24`.
 - **Permissions merge in from the Expo modules** (e.g. storage permissions from media modules). Hosts that enforce a permission allowlist can strip unwanted entries in their manifest with `tools:node="remove"` or reconcile attribute conflicts with `tools:replace`.
 - **Native libraries ship for every ABI enabled at publish time.** Left unfiltered, this can multiply the host APK size. Constrain ABIs when publishing (`reactNativeArchitectures=arm64-v8a` in the Expo project's `gradle.properties`) or filter in the host with `ndk.abiFilters` / APK splits.
 
@@ -434,7 +434,7 @@ Start Metro in the Expo project:
 npx --yes @expo/agent-cli@latest start
 ```
 
-Build a Debug artifact (`npx expo-brownfield build:ios --debug` on iOS), select it in the host, then build and run the native app in Debug. React Native screens load JS from the Metro dev server over HTTP with full hot reloading. The device or emulator must be able to reach the dev machine — see [./troubleshooting.md](./troubleshooting.md) if Metro connections fail.
+Build a Debug artifact (`npx expo-brownfield build:ios --debug` on iOS), select it in the host, then build and run the native app in Debug. React Native screens load JS from the Metro dev server over HTTP with full hot reloading. The device or emulator must be able to reach the dev machine - see [./troubleshooting.md](./troubleshooting.md) if Metro connections fail.
 
 ### Production (release builds)
 
@@ -444,6 +444,6 @@ Build/select the Release artifact and build the host in Release. Stop Metro and 
 
 ## Related references
 
-- [./brownfield-integrated.md](./brownfield-integrated.md) — Alternative: add RN directly to the native build.
-- [./comparison.md](./comparison.md) — Decide between isolated and integrated.
-- [./troubleshooting.md](./troubleshooting.md) — Common Metro, build, and integration issues.
+- [./brownfield-integrated.md](./brownfield-integrated.md) - Alternative: add RN directly to the native build.
+- [./comparison.md](./comparison.md) - Decide between isolated and integrated.
+- [./troubleshooting.md](./troubleshooting.md) - Common Metro, build, and integration issues.

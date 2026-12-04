@@ -2,7 +2,7 @@
 
 EAS Observe collects app-startup performance metrics (cold launch, warm launch, bundle load, TTR, TTI) from production Expo apps. This reference summarizes the steps to add `expo-observe` to an existing project.
 
-> Source: https://docs.expo.dev/eas/observe/get-started/ — consult this page for the latest guidance.
+> Source: https://docs.expo.dev/eas/observe/get-started/ - consult this page for the latest guidance.
 
 ## SDK 55 vs SDK 56+ at a glance
 
@@ -14,7 +14,7 @@ The library exports differ between SDK versions. Pick the right one for the proj
 | `markInteractive()` API | Global: `AppMetrics.markInteractive()` | Hook: `const { markInteractive } = useObserve()` |
 | Import source | `expo-observe` | `expo-observe` (same package) |
 
-Everything else — package name, build process, dashboard, debug-mode behavior — is the same across versions.
+Everything else - package name, build process, dashboard, debug-mode behavior - is the same across versions.
 
 ## Prerequisites
 
@@ -25,7 +25,7 @@ Before installing, confirm all of the following:
 3. **An EAS project.** The app must have `extra.eas.projectId` set in its app config. If not, run `npx --yes eas-cli@latest init` to create one.
 4. **A development build or a production build.** `expo-observe` is a native library, so it does **not** work in Expo Go. Testing the integration requires a [development build](https://docs.expo.dev/develop/development-builds/introduction/).
 
-## Step 1 — Install the library
+## Step 1 - Install the library
 
 From the project root:
 
@@ -34,11 +34,11 @@ npx --yes @expo/agent-cli@latest install --fix
 npx --yes @expo/agent-cli@latest install expo-observe
 ```
 
-## Step 2 — Wrap the root layout
+## Step 2 - Wrap the root layout
 
 The HOC automatically measures **Time to First Render (TTR)**. Apply it to the file that exports the app's root component. The HOC name depends on the SDK version.
 
-**SDK 55** — use `AppMetricsRoot`:
+**SDK 55** - use `AppMetricsRoot`:
 
 ```tsx
 // app/_layout.tsx
@@ -52,7 +52,7 @@ function RootLayout() {
 export default AppMetricsRoot.wrap(RootLayout);
 ```
 
-**SDK 56 and later** — use `ObserveRoot`:
+**SDK 56 and later** - use `ObserveRoot`:
 
 ```tsx
 // app/_layout.tsx
@@ -66,13 +66,13 @@ function RootLayout() {
 export default ObserveRoot.wrap(RootLayout);
 ```
 
-**Without Expo Router** (`App.tsx`): wrap the default-exported `App` component the same way — `export default AppMetricsRoot.wrap(App);` on SDK 55, or `export default ObserveRoot.wrap(App);` on SDK 56+.
+**Without Expo Router** (`App.tsx`): wrap the default-exported `App` component the same way - `export default AppMetricsRoot.wrap(App);` on SDK 55, or `export default ObserveRoot.wrap(App);` on SDK 56+.
 
-## Step 3 — Mark the app as interactive
+## Step 3 - Mark the app as interactive
 
-TTI is **not** collected automatically. Signal it once the screen is genuinely ready for the user — i.e. after splash-screen-blocking work like update checks, authentication, initial data fetching, or splash animations finishes. Place the call in a `useEffect` that runs once that work resolves.
+TTI is **not** collected automatically. Signal it once the screen is genuinely ready for the user - i.e. after splash-screen-blocking work like update checks, authentication, initial data fetching, or splash animations finishes. Place the call in a `useEffect` that runs once that work resolves.
 
-**SDK 55** — call the global `AppMetrics.markInteractive()`:
+**SDK 55** - call the global `AppMetrics.markInteractive()`:
 
 ```tsx
 // app/_layout.tsx
@@ -114,7 +114,7 @@ function RootLayout() {
 export default AppMetricsRoot.wrap(RootLayout);
 ```
 
-**SDK 56 and later** — use the `useObserve()` hook to get a bound `markInteractive`:
+**SDK 56 and later** - use the `useObserve()` hook to get a bound `markInteractive`:
 
 ```tsx
 // app/_layout.tsx
@@ -161,11 +161,11 @@ export default ObserveRoot.wrap(RootLayout);
 
 ### Multiple entry screens
 
-`markInteractive()` is safe to call repeatedly — only the **first** call per session is recorded. If the app has more than one entry screen (onboarding, login, deep-link targets), call `markInteractive()` on **each one**. Otherwise TTI will be missing for sessions that open via a deep link to a screen without the call.
+`markInteractive()` is safe to call repeatedly - only the **first** call per session is recorded. If the app has more than one entry screen (onboarding, login, deep-link targets), call `markInteractive()` on **each one**. Otherwise TTI will be missing for sessions that open via a deep link to a screen without the call.
 
 ### Custom params and route name
 
-`markInteractive()` accepts an options object. Use `params` to slice TTI by an app-specific dimension (cohort, tenant, feature-flag variant, cache hit). Use `routeName` to override the route the event is tagged with — useful when the logical screen name differs from the router path, when the route is dynamic, or when the app does not use Expo Router. Param values may be strings, numbers, booleans, or any JSON-serializable value.
+`markInteractive()` accepts an options object. Use `params` to slice TTI by an app-specific dimension (cohort, tenant, feature-flag variant, cache hit). Use `routeName` to override the route the event is tagged with - useful when the logical screen name differs from the router path, when the route is dynamic, or when the app does not use Expo Router. Param values may be strings, numbers, booleans, or any JSON-serializable value.
 
 ```tsx
 // SDK 56+: const { markInteractive } = useObserve();
@@ -197,7 +197,7 @@ function Feed({ items }) {
 
 The marker fires **once**, on mount, so its `params` are read from the first render. Changing them later has no effect and logs a development warning. When the params are only known later, call `useObserve().markInteractive(...)` imperatively instead.
 
-## Step 4 — Build the app
+## Step 4 - Build the app
 
 Metrics are collected from real builds, not from `expo start`:
 
@@ -205,15 +205,15 @@ Metrics are collected from real builds, not from `expo start`:
 npx --yes eas-cli@latest build
 ```
 
-> By default, metrics collected from **debug builds** are not dispatched. A build is treated as a debug build when either the native app is a debug build or the JS bundle is a development bundle (`__DEV__` is `true`). To dispatch anyway while testing the integration, set `dispatchInDebug: true` when calling `configure()` — see [Enable metrics in development](https://docs.expo.dev/eas/observe/configuration/#enable-metrics-in-development). This has no effect on release builds.
+> By default, metrics collected from **debug builds** are not dispatched. A build is treated as a debug build when either the native app is a debug build or the JS bundle is a development bundle (`__DEV__` is `true`). To dispatch anyway while testing the integration, set `dispatchInDebug: true` when calling `configure()` - see [Enable metrics in development](https://docs.expo.dev/eas/observe/configuration/#enable-metrics-in-development). This has no effect on release builds.
 
-## Step 5 — View the metrics
+## Step 5 - View the metrics
 
 Open the **Observe** tab in the EAS dashboard at `https://expo.dev/accounts/[account]/projects/[project]/observe` to view metrics from the app.
 
 To query metrics from the terminal with the EAS CLI, see [`./queries.md`](./queries.md). For interpreting the metrics themselves, see [`./metrics.md`](./metrics.md).
 
-## Optional — per-route navigation metrics (SDK 56+)
+## Optional - per-route navigation metrics (SDK 56+)
 
 By default `expo-observe` records app-wide startup metrics only. To additionally get **per-route / per-screen** navigation metrics (`cold_ttr`, `warm_ttr`, and a per-navigation `tti`, each tagged with the route/screen), enable one of the navigation integrations. These require **SDK 56 or later**; on earlier SDKs they are silent no-ops. Query the resulting data with `npx --yes eas-cli@latest observe:routes`, or with `observe:metrics` / `observe:metrics-summary` under the CLI aliases `nav_cold_ttr`, `nav_warm_ttr`, and `nav_tti` (see [`./queries.md`](./queries.md)).
 
@@ -223,7 +223,7 @@ Pick the integration that matches the app's router:
 
 Docs: https://docs.expo.dev/eas/observe/integrations/expo-router/
 
-1. Enable the integration at module scope, **before any screen mounts** (it cannot be toggled at runtime — calling `configure()` after mount throws):
+1. Enable the integration at module scope, **before any screen mounts** (it cannot be toggled at runtime - calling `configure()` after mount throws):
 
    ```tsx
    // app/_layout.tsx
@@ -272,7 +272,7 @@ Requires `@react-navigation/native` 7.0.0 or later. Same `useObserve()` screen u
 
 2. Connect the integration to the navigation tree. Which component you use depends on whether the app uses React Navigation's dynamic or static configuration. Both record the same per-screen metrics.
 
-   **Dynamic configuration** — replace the top-level `<NavigationContainer>` with `<ObserveNavigationContainer>`. It is a drop-in replacement that accepts the same props and forwards the same ref. If you pass a `linking` config it is used to resolve a human-readable screen path; otherwise the metric falls back to `route.name`.
+   **Dynamic configuration** - replace the top-level `<NavigationContainer>` with `<ObserveNavigationContainer>`. It is a drop-in replacement that accepts the same props and forwards the same ref. If you pass a `linking` config it is used to resolve a human-readable screen path; otherwise the metric falls back to `route.name`.
 
    ```tsx
    import { ObserveNavigationContainer } from 'expo-observe/integrations/react-navigation';
@@ -282,7 +282,7 @@ Requires `@react-navigation/native` 7.0.0 or later. Same `useObserve()` screen u
    }
    ```
 
-   **Static configuration** — `createStaticNavigation()` renders the container for you, so there is nothing to replace. Create the navigation ref yourself, pass it to both `<Navigation>` and `<ObserveNavigationProvider>`, and the provider records the same timings by listening through that ref.
+   **Static configuration** - `createStaticNavigation()` renders the container for you, so there is nothing to replace. Create the navigation ref yourself, pass it to both `<Navigation>` and `<ObserveNavigationProvider>`, and the provider records the same timings by listening through that ref.
 
    ```tsx
    import { createStaticNavigation, useNavigationContainerRef } from '@react-navigation/native';
@@ -305,7 +305,7 @@ Requires `@react-navigation/native` 7.0.0 or later. Same `useObserve()` screen u
 
 With React Navigation v7's default `lazy: true`, unfocused tabs stay unmounted, so their first focus records as `cold_ttr` rather than `warm_ttr`.
 
-In both integrations, `useObserve()` is safe to leave in place even when the integration is disabled or the router package is absent — it falls back to the global `markInteractive`.
+In both integrations, `useObserve()` is safe to leave in place even when the integration is disabled or the router package is absent - it falls back to the global `markInteractive`.
 
 ### Per-route event params
 
@@ -341,11 +341,11 @@ Filtered keys are removed from `routeParams`, and the event drops `url` in favor
 - Call `useObserve()` inside the screen component, not in a wrapper above it. A screen identity that changes between renders logs a warning.
 - With React Navigation, `markInteractive()` records only once the screen is focused. A call on an unfocused screen updates internal state but emits no `tti` event until focus.
 
-## Optional — user-defined events (SDK 56+)
+## Optional - user-defined events (SDK 56+)
 
-Beyond the automatic startup and navigation metrics, you can record your own named events from anywhere in the app to track product moments — a completed onboarding, an exported report, a selected item. Use `Observe.logEvent(name, options?)`.
+Beyond the automatic startup and navigation metrics, you can record your own named events from anywhere in the app to track product moments - a completed onboarding, an exported report, a selected item. Use `Observe.logEvent(name, options?)`.
 
-> Source: https://docs.expo.dev/eas/observe/events/ — consult this page for the latest guidance.
+> Source: https://docs.expo.dev/eas/observe/events/ - consult this page for the latest guidance.
 
 ```tsx
 import { Observe } from 'expo-observe';
@@ -355,7 +355,7 @@ function handleOnboardingComplete() {
 }
 ```
 
-`logEvent` is a plain function call — it is **not** a hook and needs no `useObserve()`. Call it from event handlers, effects, or any non-render code. The event is persisted on-device and dispatched on the next flush (see dispatch notes below); the call returns immediately and never blocks the UI.
+`logEvent` is a plain function call - it is **not** a hook and needs no `useObserve()`. Call it from event handlers, effects, or any non-render code. The event is persisted on-device and dispatched on the next flush (see dispatch notes below); the call returns immediately and never blocks the UI.
 
 ### Parameters
 
@@ -367,7 +367,7 @@ function handleOnboardingComplete() {
 | `options.severity` | `'trace' \| 'debug' \| 'info' \| 'warn' \| 'error' \| 'fatal'` | no | Defaults to `'info'`. |
 | `options.displayName` | `string` | no | Human-friendly label, e.g. `'Onboarding completed'`. Used **only** in the dashboard's session timeline view; grouping still keys off `name`. |
 
-**Attributes** are the primary way to make an event queryable — attach the identifiers and measurements you'll want to filter or break down by:
+**Attributes** are the primary way to make an event queryable - attach the identifiers and measurements you'll want to filter or break down by:
 
 ```tsx
 Observe.logEvent('report.exported', {
@@ -392,18 +392,18 @@ Observe.logEvent('cache.evicted', {
 
 ### Naming and privacy
 
-- **Use lowercase, dot-separated names** (`task.completed`, `onboarding.skipped`). Keep them stable — `report_exported` and `report.exported` bucket as two separate events in the dashboard.
+- **Use lowercase, dot-separated names** (`task.completed`, `onboarding.skipped`). Keep them stable - `report_exported` and `report.exported` bucket as two separate events in the dashboard.
 - **Never put PII in event names, attribute keys, or attribute values.** Everything is transmitted off-device and visible in the dashboard.
 
 ### Dispatch
 
-User-defined events are persisted on-device, batched, and dispatched on the next flush as **OpenTelemetry log records** — the same delivery path and timing as other metrics. The debug-build caveat from [Step 4](#step-4--build-the-app) applies unchanged: debug builds don't dispatch unless `configure({ dispatchInDebug: true })` is set.
+User-defined events are persisted on-device, batched, and dispatched on the next flush as **OpenTelemetry log records** - the same delivery path and timing as other metrics. The debug-build caveat from [Step 4](#step-4--build-the-app) applies unchanged: debug builds don't dispatch unless `configure({ dispatchInDebug: true })` is set.
 
 ### Viewing events
 
-User-defined events appear under the **Events** tab in the Observe dashboard, and are queryable from the terminal with `npx --yes eas-cli@latest observe:events` — see [`./queries.md`](./queries.md).
+User-defined events appear under the **Events** tab in the Observe dashboard, and are queryable from the terminal with `npx --yes eas-cli@latest observe:events` - see [`./queries.md`](./queries.md).
 
-## Optional — error and crash reporting
+## Optional - error and crash reporting
 
 `expo-observe` records JavaScript errors and native crashes alongside the performance metrics. Errors are persisted on-device, batched, and dispatched on the next flush. They appear on the **Observe > Errors** page of the dashboard. Docs: https://docs.expo.dev/eas/observe/errors/
 
@@ -411,9 +411,9 @@ User-defined events appear under the **Events** tab in the Observe dashboard, an
 
 JavaScript errors arrive by three paths.
 
-**1. Unhandled JS errors — automatic.** A global `ErrorUtils` handler is installed when the package is first imported, which is earlier than any `configure()` call, so errors thrown before configuration are still recorded. React Native's own behavior is unchanged: the red box in development and fatal termination in production still happen. Turn the recording off with `configure({ errorHandlingEnabled: false })`. This only affects unhandled JS errors — boundary errors, `reportError` calls, and native crashes are still recorded.
+**1. Unhandled JS errors - automatic.** A global `ErrorUtils` handler is installed when the package is first imported, which is earlier than any `configure()` call, so errors thrown before configuration are still recorded. React Native's own behavior is unchanged: the red box in development and fatal termination in production still happen. Turn the recording off with `configure({ errorHandlingEnabled: false })`. This only affects unhandled JS errors - boundary errors, `reportError` calls, and native crashes are still recorded.
 
-**2. Render-phase errors — `<ObserveErrorBoundary>`.** Without a boundary, a render error is recorded by the global handler as an unhandled error. A boundary records it with the React component stack and then renders `fallback` in place of the subtree.
+**2. Render-phase errors - `<ObserveErrorBoundary>`.** Without a boundary, a render error is recorded by the global handler as an unhandled error. A boundary records it with the React component stack and then renders `fallback` in place of the subtree.
 
 ```tsx
 import { ObserveErrorBoundary } from 'expo-observe';
@@ -424,7 +424,7 @@ import { ObserveErrorBoundary } from 'expo-observe';
 </ObserveErrorBoundary>;
 ```
 
-`fallback` is required and accepts a React element, `null`, or a function receiving `{ error, resetError }`. `resetError()` clears the caught error and re-mounts the children, so they restart from a clean state. There is no capture-and-rethrow mode — a boundary always renders one of the three fallback forms. Errors that no boundary catches still reach the global handler.
+`fallback` is required and accepts a React element, `null`, or a function receiving `{ error, resetError }`. `resetError()` clears the caught error and re-mounts the children, so they restart from a clean state. There is no capture-and-rethrow mode - a boundary always renders one of the three fallback forms. Errors that no boundary catches still reach the global handler.
 
 For an app-wide boundary, pass `errorBoundaryFallback` to `ObserveRoot`. `ObserveRoot.wrap(Component)` takes no options, so replace `export default ObserveRoot.wrap(RootLayout)` with an outer wrapper that keeps `RootLayout` beneath `ObserveRoot`:
 
@@ -442,7 +442,7 @@ Keep your existing `RootLayout` beneath `ObserveRoot` when making this change. R
 
 `ObserveRoot.wrap(RootLayout)` stays correct when no custom boundary is needed. Without `errorBoundaryFallback`, no root boundary is mounted and render errors are recorded by the global handler without the component stack. Pass `errorBoundaryFallback={null}` to capture render errors and render nothing after an error.
 
-**3. Handled errors — `Observe.reportError(error)`.** Report failures your code caught and recovered from, which reach neither the global handler nor a boundary.
+**3. Handled errors - `Observe.reportError(error)`.** Report failures your code caught and recovered from, which reach neither the global handler nor a boundary.
 
 ```tsx
 try {
@@ -452,30 +452,30 @@ try {
 }
 ```
 
-The value is normalized before it is sent: an `Error` contributes `name`, `message`, and `stack`; any other thrown value (a string, a plain object, a number) is stringified into the message with no stack. `reportError` never throws — it is called from a `catch` block, so a failure inside it must not turn a handled error into an unhandled one. Keep PII out of error messages; everything reported leaves the device and is visible in the dashboard.
+The value is normalized before it is sent: an `Error` contributes `name`, `message`, and `stack`; any other thrown value (a string, a plain object, a number) is stringified into the message with no stack. `reportError` never throws - it is called from a `catch` block, so a failure inside it must not turn a handled error into an unhandled one. Keep PII out of error messages; everything reported leaves the device and is visible in the dashboard.
 
-### Native crashes — automatic
+### Native crashes - automatic
 
 With `expo-observe` 57.0.21+, native crashes are recorded with no setup. The report is written on the device and dispatched on the **next launch**, so a recent crash can take time to appear. They show with the **Native** source in the dashboard.
 
 - **Android:** uncaught Java/Kotlin exceptions, including the `Caused by` chain. On Android 11+, also the OS crash records for native-code crashes such as `SIGSEGV` and `SIGABRT`.
-- **iOS:** MetricKit crash reports — Mach exceptions (`EXC_BAD_ACCESS`, `EXC_BREAKPOINT`) and Unix signals (`SIGSEGV`, `SIGBUS`, `SIGTRAP`). On iOS 17+, also uncaught Objective-C and Swift exceptions.
+- **iOS:** MetricKit crash reports - Mach exceptions (`EXC_BAD_ACCESS`, `EXC_BREAKPOINT`) and Unix signals (`SIGSEGV`, `SIGBUS`, `SIGTRAP`). On iOS 17+, also uncaught Objective-C and Swift exceptions.
 - **Not recorded:** tvOS, the iOS Simulator, ANRs, and out-of-memory terminations.
 
 ### Symbolicated stack traces
 
 Production JS stack traces point into the minified bundle unless a source map is stored for the code that threw. Errors from the embedded bundle use the **build's** source map; errors from an OTA bundle use the **update's** source map. Upload both.
 
-**Builds** — set `uploadSourceMaps` in the build profile:
+**Builds** - set `uploadSourceMaps` in the build profile:
 
 ```json
 { "build": { "production": { "uploadSourceMaps": true } } }
 ```
 
 - Requires EAS CLI 22.0.0+ and a build on EAS Build servers. `eas build --local` does not upload source maps.
-- `sourcesContent` is stripped before upload; only file names and mappings are stored. A failed upload only warns — the build still completes.
+- `sourcesContent` is stripped before upload; only file names and mappings are stored. A failed upload only warns - the build still completes.
 
-**EAS Updates** — publish with `--upload-source-maps` (EAS CLI 24.9.0+):
+**EAS Updates** - publish with `--upload-source-maps` (EAS CLI 24.9.0+):
 
 ```bash
 npx --yes eas-cli@latest update --channel production --upload-source-maps
@@ -500,7 +500,7 @@ npx --yes eas-cli@latest update --channel production --upload-source-maps
 
 **Not available yet:** Android ProGuard/R8 mapping upload, and ANR or out-of-memory capture. A separate crash reporter such as Sentry is still the option for those gaps.
 
-## Optional — network traces (SDK 58+)
+## Optional - network traces (SDK 58+)
 
 Network traces record completed network requests as spans: timed operations with a trace ID, a span ID, and an optional parent. Query them with `eas observe:traces` and `eas observe:trace` (see [`./queries.md`](./queries.md)). Each span counts toward the event quota.
 
@@ -519,7 +519,7 @@ Observe.configure({
 - A request that is off or filtered out is never stored. The value persists across launches, so early-startup requests on the next launch follow the last value set, and removing the option takes effect only when `configure` runs again.
 - URL credentials and common signature query parameters (`Signature`, `sig`, `X-Amz-Signature`, `X-Amz-Credential`, `X-Amz-Security-Token`, `X-Goog-Signature`, `AWSAccessKeyId`) are replaced with `REDACTED`. A secret in any other query parameter is stored as-is.
 
-## Optional — runtime configuration
+## Optional - runtime configuration
 
 `Observe.configure()` controls collection and dispatch. Call it at module scope, before mount. The navigation integration flags (`expo-router`, `react-navigation`) cannot be toggled at runtime. The `react-native-reanimated` integration can be turned off by a later `configure()` call (see [`./library-integrations.md`](./library-integrations.md)).
 
@@ -532,13 +532,13 @@ Observe.configure({
 | `errorSampleRate` | number | `undefined` (errors follow `sampleRate`) | Fraction of installations that dispatch errors and crashes, in `[0, 1]` (SDK 58+). A minimum: a value lower than `sampleRate` has no effect and `configure()` warns. |
 | `errorHandlingEnabled` | boolean | `true` | Record unhandled JS errors as `exception` events. |
 | `integrations` | object | `undefined` | Opt in to `expo-router`, `react-navigation`, `expo-image`, `react-native-reanimated`, or a third-party integration. For `expo-image` and `react-native-reanimated`, see [`./library-integrations.md`](./library-integrations.md). |
-| `networkTraces` | boolean or object | `false` | Record network requests as trace spans (SDK 58+). See [Optional — network traces](#optional--network-traces-sdk-58). |
+| `networkTraces` | boolean or object | `false` | Record network requests as trace spans (SDK 58+). See [Optional - network traces](#optional--network-traces-sdk-58). |
 
-**Network request monitoring is automatic and has no off switch.** `expo-observe` observes `URLSession` traffic on iOS and `OkHttpClient` traffic on Android from launch, and attaches a rollup of the launch window to the TTI event — including the **host** of the slowest request (see [`./metrics.md`](./metrics.md)). Observe's own uploads are excluded. No `configure()` option disables it as of `expo-observe` 57.0.9, so treat request hosts as data that leaves the device. `networkTraces` controls the separate trace spans, not this rollup.
+**Network request monitoring is automatic and has no off switch.** `expo-observe` observes `URLSession` traffic on iOS and `OkHttpClient` traffic on Android from launch, and attaches a rollup of the launch window to the TTI event - including the **host** of the slowest request (see [`./metrics.md`](./metrics.md)). Observe's own uploads are excluded. No `configure()` option disables it as of `expo-observe` 57.0.9, so treat request hosts as data that leaves the device. `networkTraces` controls the separate trace spans, not this rollup.
 
 **Sampling** is deterministic per installation: an installation is permanently in-sample or out-of-sample for a given rate, so the slice is stable across launches rather than a random subset of sessions. Out-of-sample installations drop pending metrics instead of accumulating them, so lowering the rate later does not retroactively send earlier sessions. Values outside `[0, 1]` are clamped. Sampling depends on `dispatchingEnabled`. To keep more errors than metrics (SDK 58+), set `errorSampleRate` higher, such as `sampleRate: 0.03` with `errorSampleRate: 1`.
 
-**Manual flush.** Events dispatch automatically when the app backgrounds — on Android through a background worker once connectivity returns, on iOS when the app resigns active or is about to terminate. Call `await Observe.dispatchEvents()` to flush early, which is mainly useful while testing.
+**Manual flush.** Events dispatch automatically when the app backgrounds - on Android through a background worker once connectivity returns, on iOS when the app resigns active or is about to terminate. Call `await Observe.dispatchEvents()` to flush early, which is mainly useful while testing.
 
 **Custom endpoint.** EAS Observe sends OTLP over HTTP with a JSON payload, posting to `<endpointUrl>/<project-id>/v1/metrics` and `<endpointUrl>/<project-id>/v1/logs`. Point it at any OpenTelemetry-compatible backend or collector through the **app config**, not `configure()`:
 
@@ -553,7 +553,7 @@ The URL is baked into the native layer at build time, so after changing it, run 
 - [ ] SDK ≥ 55, EAS project linked, development or production build (not Expo Go).
 - [ ] `expo-observe` installed via `npx --yes @expo/agent-cli@latest install`.
 - [ ] Root component exported through `AppMetricsRoot.wrap(...)` (SDK 55) or `ObserveRoot.wrap(...)` (SDK 56+).
-- [ ] `markInteractive()` called from every entry screen once it is genuinely interactive — global `AppMetrics.markInteractive()` on SDK 55, or `useObserve()` hook on SDK 56+.
+- [ ] `markInteractive()` called from every entry screen once it is genuinely interactive - global `AppMetrics.markInteractive()` on SDK 55, or `useObserve()` hook on SDK 56+.
 - [ ] (Optional, SDK 56+) Per-route metrics enabled via `Observe.configure({ integrations: { ... } })`, plus `<ObserveNavigationContainer>` (dynamic) or `<ObserveNavigationProvider>` (static) for React Navigation.
 - [ ] (Optional, SDK 57+) Sensitive route/query params listed in `filteredParams`.
 - [ ] (Optional, SDK 56+) User-defined events emitted via `Observe.logEvent(name, { attributes })` with stable, lowercase, dot-separated names and no PII.

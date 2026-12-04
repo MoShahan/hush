@@ -24,7 +24,7 @@ function resultNote(result: PermissionActionResult, onAndroid: boolean): string 
     return 'Allowed.';
   }
   if (result === 'opened') {
-    return 'Opened system settings — allow access, then return here.';
+    return 'Opened system settings - allow access, then return here.';
   }
   if (result === 'unsupported') {
     return onAndroid

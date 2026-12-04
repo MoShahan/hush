@@ -142,7 +142,7 @@ function GlassButton({ icon, onPress }) {
 
 ### Checking Availability
 
-Check both guards: `isLiquidGlassAvailable()` (OS support) and `isGlassEffectAPIAvailable()` — some iOS 26 beta versions lack the API and crash without the second check.
+Check both guards: `isLiquidGlassAvailable()` (OS support) and `isGlassEffectAPIAvailable()` - some iOS 26 beta versions lack the API and crash without the second check.
 
 ```tsx
 import { isLiquidGlassAvailable, isGlassEffectAPIAvailable } from "expo-glass-effect";
@@ -169,7 +169,7 @@ function AdaptiveGlass({ children, style }) {
 }
 ```
 
-When the user has Reduce Transparency enabled (`AccessibilityInfo.isReduceTransparencyEnabled()`), skip glass *and* blur — render a solid `colors.systemBackground` surface instead.
+When the user has Reduce Transparency enabled (`AccessibilityInfo.isReduceTransparencyEnabled()`), skip glass *and* blur - render a solid `colors.systemBackground` surface instead.
 
 ## Sheet with Glass Background
 
@@ -190,9 +190,9 @@ Make sheet backgrounds liquid glass on iOS 26+:
 ## Best Practices
 
 - Use `systemMaterial` tints for automatic dark mode support
-- Always set `overflow: 'hidden'` on BlurView for rounded corners — but never on a `GlassView` or its ancestors: glass clips itself via `borderRadius` (+ `borderCurve`), and outside clipping cuts off the rim highlight and press bulge
-- Use `isInteractive` on GlassView only for actual controls (buttons, pressables) — leave background surfaces non-interactive
+- Always set `overflow: 'hidden'` on BlurView for rounded corners - but never on a `GlassView` or its ancestors: glass clips itself via `borderRadius` (+ `borderCurve`), and outside clipping cuts off the rim highlight and press bulge
+- Use `isInteractive` on GlassView only for actual controls (buttons, pressables) - leave background surfaces non-interactive
 - Check `isLiquidGlassAvailable()` **and** `isGlassEffectAPIAvailable()`, provide fallbacks, and respect Reduce Transparency with a solid surface
-- Never animate opacity on a `GlassView` or an ancestor — animate content around a stable glass surface, or switch `glassEffectStyle` on the mounted view to change its look
+- Never animate opacity on a `GlassView` or an ancestor - animate content around a stable glass surface, or switch `glassEffectStyle` on the mounted view to change its look
 - Avoid nesting blur views (performance impact)
 - Keep blur intensity reasonable (50-100) for readability

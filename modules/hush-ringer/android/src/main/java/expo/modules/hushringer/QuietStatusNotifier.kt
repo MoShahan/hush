@@ -93,7 +93,7 @@ internal object QuietStatusNotifier {
     try {
       NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
     } catch (_: SecurityException) {
-      // POST_NOTIFICATIONS not granted — ignore.
+      // POST_NOTIFICATIONS not granted - ignore.
     }
   }
 }

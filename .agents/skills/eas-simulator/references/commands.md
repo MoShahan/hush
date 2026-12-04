@@ -9,8 +9,8 @@ npx --yes eas-cli@latest simulator:start --help
 ```
 
 The examples below cover the common workflow; they are intentionally not an exhaustive
-copy of the CLI surface. Keep non-obvious behavioral guidance from this skill—especially
-[Session lifetime](../SKILL.md#session-lifetime)—even when constructing the command from `--help`.
+copy of the CLI surface. Keep non-obvious behavioral guidance from this skill-especially
+[Session lifetime](../SKILL.md#session-lifetime)-even when constructing the command from `--help`.
 
 | Command | Purpose |
 |---|---|

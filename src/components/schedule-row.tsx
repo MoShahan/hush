@@ -51,7 +51,7 @@ export function ScheduleRow({ schedule, onPress, onToggleEnabled }: ScheduleRowP
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          {formatMinutes(schedule.startMinutes)} – {formatMinutes(schedule.endMinutes)}
+          {formatMinutes(schedule.startMinutes)} - {formatMinutes(schedule.endMinutes)}
         </ThemedText>
         <ThemedText
           themeColor="textSecondary"

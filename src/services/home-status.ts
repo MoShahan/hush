@@ -93,7 +93,7 @@ export function getHomeQuietStatus(
   if (!globalEnabled) {
     return {
       isQuiet: false,
-      detail: "Paused — schedules won't mute your phone",
+      detail: "Paused - schedules won't mute your phone",
       activeScheduleId: null,
     };
   }

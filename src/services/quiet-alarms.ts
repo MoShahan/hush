@@ -84,7 +84,7 @@ export async function reconcileQuietSession(now = new Date()): Promise<void> {
       try {
         await endQuietMode({ notify: false });
       } catch {
-        // Best-effort — still sync alarms below.
+        // Best-effort - still sync alarms below.
       }
     }
     await syncQuietAlarms(now);

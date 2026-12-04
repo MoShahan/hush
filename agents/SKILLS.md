@@ -1,4 +1,4 @@
-# Hush — Skills map
+# Hush - Skills map
 
 Load the matching [Expo Skills](https://docs.expo.dev/skills/) before Expo/EAS work. Install into the local agent environment when supported:
 
@@ -6,13 +6,13 @@ Load the matching [Expo Skills](https://docs.expo.dev/skills/) before Expo/EAS w
 npx skills add expo/skills
 ```
 
-Installed skill bodies live under `.agents/skills/` (skills CLI convention). **This file** (`agents/SKILLS.md`) is the project’s when-to-use map — keep it updated here. Do not treat `.claude/` or `.cursor/` as the Hush skills index.
+Installed skill bodies live under `.agents/skills/` (skills CLI convention). **This file** (`agents/SKILLS.md`) is the project’s when-to-use map - keep it updated here. Do not treat `.claude/` or `.cursor/` as the Hush skills index.
 
 ## Load first
 
 | Skill           | When                                         |
 | --------------- | -------------------------------------------- |
-| `expo-overview` | Any Expo, EAS, or `expo-*` task — start here |
+| `expo-overview` | Any Expo, EAS, or `expo-*` task - start here |
 
 ## Expo SDK & UI
 

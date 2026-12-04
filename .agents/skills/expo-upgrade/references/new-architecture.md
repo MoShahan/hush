@@ -8,9 +8,9 @@ Full guide: https://docs.expo.dev/guides/new-architecture/
 
 ## What Changed
 
-- **JSI (JavaScript Interface)** — Direct synchronous calls between JS and native
-- **Fabric** — New rendering system with concurrent features
-- **TurboModules** — Lazy-loaded native modules with type safety
+- **JSI (JavaScript Interface)** - Direct synchronous calls between JS and native
+- **Fabric** - New rendering system with concurrent features
+- **TurboModules** - Lazy-loaded native modules with type safety
 
 ## SDK Compatibility
 
@@ -73,7 +73,7 @@ Verify from the command line if the currently running app uses the New Architect
 
 ## Troubleshooting
 
-1. **Clear caches** — `npx --yes @expo/agent-cli@latest start --clear`
-2. **Clean prebuild** — `npx --yes @expo/agent-cli@latest prebuild --clean`
-3. **Check native modules** — Ensure all dependencies support New Architecture
-4. **Review console warnings** — Legacy modules log compatibility warnings
+1. **Clear caches** - `npx --yes @expo/agent-cli@latest start --clear`
+2. **Clean prebuild** - `npx --yes @expo/agent-cli@latest prebuild --clean`
+3. **Check native modules** - Ensure all dependencies support New Architecture
+4. **Review console warnings** - Legacy modules log compatibility warnings

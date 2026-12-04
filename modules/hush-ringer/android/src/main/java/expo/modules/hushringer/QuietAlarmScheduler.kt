@@ -58,7 +58,7 @@ internal object QuietAlarmScheduler {
         alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pending)
       }
     } catch (_: SecurityException) {
-      // Exact alarms denied — best-effort inexact fallback.
+      // Exact alarms denied - best-effort inexact fallback.
       alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
     }
   }

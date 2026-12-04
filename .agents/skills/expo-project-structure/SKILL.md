@@ -1,14 +1,14 @@
 ---
 name: expo-project-structure
-description: Folder structure for a new Expo app. Use when scaffolding or laying out a new Expo project with Expo Router, or deciding where a file should live in one. For new projects only — never restructure an existing app to match.
+description: Folder structure for a new Expo app. Use when scaffolding or laying out a new Expo project with Expo Router, or deciding where a file should live in one. For new projects only - never restructure an existing app to match.
 license: MIT
 ---
 
 # Expo Project Structure
 
-A starting skeleton for a **new** Expo app — one with no committed folder structure yet.
+A starting skeleton for a **new** Expo app - one with no committed folder structure yet.
 
-**Apply only to new projects.** If the app already has a layout, follow its existing conventions and leave files where they are — a default to start from, never a standard to enforce or migrate toward. When unsure whether a project is new, ask before moving anything.
+**Apply only to new projects.** If the app already has a layout, follow its existing conventions and leave files where they are - a default to start from, never a standard to enforce or migrate toward. When unsure whether a project is new, ask before moving anything.
 
 The whole layout, assembled from the rules below:
 
@@ -17,7 +17,7 @@ The whole layout, assembled from the rules below:
 ├── public/                       # static web files stay at the repo root
 ├── scripts/
 ├── src/
-│   ├── app/                       # Expo Router routes ONLY — every file is a route
+│   ├── app/                       # Expo Router routes ONLY - every file is a route
 │   │   ├── api/                   #   server API routes, grouped here
 │   │   │   ├── user+api.ts
 │   │   │   └── settings+api.ts
@@ -34,7 +34,7 @@ The whole layout, assembled from the rules below:
 │   │   └── button.tsx
 │   ├── screens/                    # screen bodies that route files render
 │   │   ├── home/
-│   │   │   ├── card.tsx            #   used only by Home — not shared
+│   │   │   ├── card.tsx            #   used only by Home - not shared
 │   │   │   └── index.tsx           #   rendered by src/app/index.tsx
 │   │   └── settings.tsx
 │   ├── server/                     # server-only helpers used by app/api
@@ -57,11 +57,11 @@ Keep app code under `src/` to separate it from config files. Expo Router support
 
 `src/app` is **routes-only**: every file there becomes a route, so nothing else belongs in it. Everything below lives in sibling folders.
 
-## components/ — reusable UI
+## components/ - reusable UI
 
-Generic, reused UI (button, card, table) with one named export each. Name files in **kebab-case** (`bar-chart.tsx`), matching the default `create-expo-app` template. When a component grows, give it its own folder with the root in `index.tsx` and **colocate** its private sub-components beside it — the import path (`@/components/table`) stays unchanged.
+Generic, reused UI (button, card, table) with one named export each. Name files in **kebab-case** (`bar-chart.tsx`), matching the default `create-expo-app` template. When a component grows, give it its own folder with the root in `index.tsx` and **colocate** its private sub-components beside it - the import path (`@/components/table`) stays unchanged.
 
-## screens/ — screen bodies
+## screens/ - screen bodies
 
 Because `app/` files must be routes, complex screen UI that isn't reused has no home there. Once a screen grows big enough to need breaking out to separate components, put it in `screens/` and let each route just render its screen:
 
@@ -69,16 +69,16 @@ Because `app/` files must be routes, complex screen UI that isn't reused has no 
 import { Home } from "@/screens/home";
 
 export default function HomeScreen() {
-  // route-specific concerns only — e.g. read url params here
+  // route-specific concerns only - e.g. read url params here
   return <Home />;
 }
 ```
 
 **Colocate** a screen's private components inside its folder, either beside `index.tsx` as `screens/home/card.tsx` or nested as `screens/home/components/card.tsx`. Both shapes are fine. A bonus: the same screen can render under multiple routes.
 
-## server/ + app/api/ — separate server code
+## server/ + app/api/ - separate server code
 
-Appending `+api` to a file in `app/` makes it a server **API route**. Server code is different from frontend code — it runs in a Node-like server environment (deployed with EAS Hosting or on [third-party services](https://docs.expo.dev/router/web/api-routes/#hosting-on-third-party-services)) and can read secret env vars (`process.env.X`, not just `EXPO_PUBLIC_*`). Keep it apart:
+Appending `+api` to a file in `app/` makes it a server **API route**. Server code is different from frontend code - it runs in a Node-like server environment (deployed with EAS Hosting or on [third-party services](https://docs.expo.dev/router/web/api-routes/#hosting-on-third-party-services)) and can read secret env vars (`process.env.X`, not just `EXPO_PUBLIC_*`). Keep it apart:
 
 - Group all routes under `app/api/` → `/api/user`, `/api/settings`. This colocates them and avoids collisions (e.g. a `/user` screen and a `/user` route).
 - Put shared server-only helpers in `src/server/`.
@@ -86,10 +86,10 @@ Appending `+api` to a file in `app/` makes it a server **API route**. Server cod
 
 ## Platform-specific code
 
-Small differences: use `Platform.select` / `Platform.OS`. For larger ones, split into platform files instead of inline `if/else` — `bar-chart.tsx` + `bar-chart.web.tsx`, imported extension-free (`@/components/bar-chart`); Metro picks the right file per target.
+Small differences: use `Platform.select` / `Platform.OS`. For larger ones, split into platform files instead of inline `if/else` - `bar-chart.tsx` + `bar-chart.web.tsx`, imported extension-free (`@/components/bar-chart`); Metro picks the right file per target.
 
 - Props must be identical across variants.
-- A default file (no platform extension) is always required — make it a no-op if the component is single-platform.
+- A default file (no platform extension) is always required - make it a no-op if the component is single-platform.
 - Supported extensions: `.ios`, `.android`, `.native`, `.web`.
 
 ## Colocate styles and tests
@@ -99,7 +99,7 @@ Small differences: use `Platform.select` / `Platform.OS`. For larger ones, split
 
 ## AI and config files
 
-Agent instructions live at the repo root — `AGENTS.md` / `CLAUDE.md`, with project skills under `.claude/`. Other config and assets stay outside `src/`: `app.json` / `app.config.ts`, `eas.json`, `package.json`, `assets/`, and `scripts/`. The `public/` folder also stays at the repo root, even when routes live in `src/app/`.
+Agent instructions live at the repo root - `AGENTS.md` / `CLAUDE.md`, with project skills under `.claude/`. Other config and assets stay outside `src/`: `app.json` / `app.config.ts`, `eas.json`, `package.json`, `assets/`, and `scripts/`. The `public/` folder also stays at the repo root, even when routes live in `src/app/`.
 
 ---
 
