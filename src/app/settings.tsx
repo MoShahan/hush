@@ -1,11 +1,14 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppearanceControl } from '@/components/appearance-control';
-import { DndAccessBanner } from '@/components/dnd-access-banner';
-import { PermissionStepRow } from '@/components/permission-step-row';
+import { PrimaryButton } from '@/components/primary-button';
+import {
+  SettingsPermissionRow,
+  type PermissionRowStatus,
+} from '@/components/settings-permission-row';
 import { SettingsToggleRow } from '@/components/settings-toggle-row';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -14,24 +17,65 @@ import { useDndAccess } from '@/hooks/use-dnd-access';
 import { useSettings } from '@/hooks/use-settings';
 import { useThemeContext } from '@/providers/theme-provider';
 import {
+  getExactAlarmPermissionGranted,
   getNotificationPermissionGranted,
+  isAndroidPermissionsPlatform,
+  openBatteryOptimizationSettings,
+  openDndAccessSettings,
+  requestExactAlarmPermission,
   requestNotificationPermission,
+  type PermissionActionResult,
 } from '@/services/permissions';
+import { syncQuietAlarms } from '@/services/quiet-alarms';
+import { endQuietMode } from '@/services/quiet-session';
+import { clearAllSchedules } from '@/stores/schedules-store';
+import { hapticSuccess, hapticWarning } from '@/utils/haptics';
+
+type BusyKey = 'dnd' | 'exact' | 'battery' | 'notifications' | 'reset' | null;
+
+function resultNote(result: PermissionActionResult): string | null {
+  if (result === 'granted') {
+    return 'Allowed.';
+  }
+  if (result === 'opened') {
+    return 'Opened system settings - allow access, then return here.';
+  }
+  if (result === 'unsupported') {
+    return 'This step is for Android.';
+  }
+  if (result === 'error') {
+    return 'Could not open settings.';
+  }
+  return null;
+}
 
 export default function SettingsScreen() {
   const { settings, loading, update } = useSettings();
   const { setPreference } = useThemeContext();
   const {
     loading: dndLoading,
-    blocked: dndBlocked,
+    granted: dndGranted,
     unavailable: dndUnavailable,
-    busy: dndBusy,
     refresh: refreshDnd,
-    requestAccess: requestDnd,
   } = useDndAccess();
+
+  const android = isAndroidPermissionsPlatform();
+  const [exactGranted, setExactGranted] = useState<boolean | null>(null);
   const [notificationGranted, setNotificationGranted] = useState<boolean | null>(null);
-  const [notificationBusy, setNotificationBusy] = useState(false);
-  const [notificationNote, setNotificationNote] = useState<string | null>(null);
+  const [busyKey, setBusyKey] = useState<BusyKey>(null);
+  const [notes, setNotes] = useState<Partial<Record<Exclude<BusyKey, null>, string | null>>>({});
+
+  const refreshExact = useCallback(async () => {
+    if (!android) {
+      setExactGranted(false);
+      return;
+    }
+    try {
+      setExactGranted(await getExactAlarmPermissionGranted());
+    } catch {
+      setExactGranted(false);
+    }
+  }, [android]);
 
   const refreshNotificationPermission = useCallback(async () => {
     try {
@@ -44,8 +88,9 @@ export default function SettingsScreen() {
   useFocusEffect(
     useCallback(() => {
       void refreshDnd();
+      void refreshExact();
       void refreshNotificationPermission();
-    }, [refreshDnd, refreshNotificationPermission])
+    }, [refreshDnd, refreshExact, refreshNotificationPermission])
   );
 
   const patch = useCallback(
@@ -63,6 +108,93 @@ export default function SettingsScreen() {
     [patch, setPreference]
   );
 
+  const runPermissionAction = useCallback(
+    async (
+      key: Exclude<BusyKey, null | 'reset'>,
+      action: () => Promise<PermissionActionResult>
+    ) => {
+      setBusyKey(key);
+      setNotes((current) => ({ ...current, [key]: null }));
+      try {
+        const result = await action();
+        setNotes((current) => ({ ...current, [key]: resultNote(result) }));
+        if (key === 'dnd') {
+          await refreshDnd();
+        } else if (key === 'exact') {
+          await refreshExact();
+        } else if (key === 'notifications') {
+          await refreshNotificationPermission();
+        }
+      } finally {
+        setBusyKey(null);
+      }
+    },
+    [refreshDnd, refreshExact, refreshNotificationPermission]
+  );
+
+  const dndStatus: PermissionRowStatus = !android
+    ? 'unsupported'
+    : dndLoading
+      ? 'unknown'
+      : dndUnavailable
+        ? 'needed'
+        : dndGranted
+          ? 'granted'
+          : 'needed';
+
+  const exactStatus: PermissionRowStatus = !android
+    ? 'unsupported'
+    : exactGranted == null
+      ? 'unknown'
+      : exactGranted
+        ? 'granted'
+        : 'needed';
+
+  const batteryStatus: PermissionRowStatus = android ? 'unknown' : 'unsupported';
+
+  const notificationStatus: PermissionRowStatus =
+    notificationGranted == null ? 'unknown' : notificationGranted ? 'granted' : 'needed';
+
+  const handleResetSchedules = () => {
+    hapticWarning();
+    Alert.alert(
+      'Reset all schedules?',
+      'This deletes every quiet schedule on this device. It cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Reset',
+          style: 'destructive',
+          onPress: () => {
+            void (async () => {
+              setBusyKey('reset');
+              try {
+                await clearAllSchedules();
+                try {
+                  await endQuietMode({ notify: false });
+                } catch {
+                  // Best-effort if no active quiet session / module missing.
+                }
+                try {
+                  await syncQuietAlarms();
+                } catch {
+                  // Alarms sync is best-effort outside a native build.
+                }
+                hapticSuccess();
+                setNotes((current) => ({
+                  ...current,
+                  reset: 'All schedules removed.',
+                }));
+              } finally {
+                setBusyKey(null);
+              }
+            })();
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.safeArea}>
@@ -74,49 +206,60 @@ export default function SettingsScreen() {
             <ThemedText type="smallBold" themeColor="textSecondary" style={styles.sectionLabel}>
               Permissions
             </ThemedText>
-            {!dndLoading && dndBlocked ? (
-              <DndAccessBanner
-                unavailable={dndUnavailable}
-                busy={dndBusy}
-                onRequestAccess={() => {
-                  void requestDnd();
-                }}
-              />
-            ) : !dndLoading ? (
-              <ThemedText themeColor="textSecondary" style={styles.privacy}>
-                Do Not Disturb access is granted. Quiet schedules can mute your phone.
-              </ThemedText>
-            ) : (
-              <ThemedText themeColor="textSecondary">Checking permissions…</ThemedText>
-            )}
-            {notificationGranted === false ? (
-              <PermissionStepRow
-                title="Notifications"
-                description="Optional alerts when quiet starts or ends."
-                actionLabel={notificationBusy ? 'Opening…' : 'Allow notifications'}
-                busy={notificationBusy}
-                note={notificationNote}
-                onAction={() => {
-                  void (async () => {
-                    setNotificationBusy(true);
-                    setNotificationNote(null);
-                    try {
-                      const result = await requestNotificationPermission();
-                      await refreshNotificationPermission();
-                      if (result === 'granted') {
-                        setNotificationNote('Allowed.');
-                      } else if (result === 'opened') {
-                        setNotificationNote('Opened system settings — allow access, then return.');
-                      } else if (result === 'error') {
-                        setNotificationNote('Could not request notification permission.');
-                      }
-                    } finally {
-                      setNotificationBusy(false);
-                    }
-                  })();
-                }}
-              />
-            ) : null}
+
+            <SettingsPermissionRow
+              title="Do Not Disturb access"
+              description="Required so Hush can switch Silent or Vibrate during a quiet window."
+              status={dndStatus}
+              actionLabel={dndGranted ? 'Open settings' : 'Allow access'}
+              busy={busyKey === 'dnd'}
+              note={notes.dnd}
+              onAction={() => {
+                void runPermissionAction('dnd', openDndAccessSettings);
+              }}
+            />
+
+            <SettingsPermissionRow
+              title="Exact alarms"
+              description="So quiet start and end fire on time, not roughly later."
+              status={exactStatus}
+              actionLabel={exactGranted ? 'Open settings' : 'Allow exact alarms'}
+              busy={busyKey === 'exact'}
+              note={notes.exact}
+              onAction={() => {
+                void runPermissionAction('exact', requestExactAlarmPermission);
+              }}
+            />
+
+            <SettingsPermissionRow
+              title="Battery unrestricted"
+              description="Set Hush to Unrestricted / No restrictions so quiet windows still fire on time."
+              status={batteryStatus}
+              actionLabel="Open battery settings"
+              busy={busyKey === 'battery'}
+              note={notes.battery}
+              onAction={() => {
+                void runPermissionAction('battery', openBatteryOptimizationSettings);
+              }}
+            />
+            <ThemedText themeColor="textSecondary" style={styles.helper}>
+              Some phones (Samsung, Xiaomi, Oppo, Vivo, Huawei, and others) also use Autostart, app
+              sleep, or force-stop that can block alarms even after battery is unrestricted. In
+              those OEM menus, allow Hush to run in the background and avoid force-stopping the app
+              if you want schedules to keep working.
+            </ThemedText>
+
+            <SettingsPermissionRow
+              title="Notifications"
+              description="Optional alerts when quiet starts or ends."
+              status={notificationStatus}
+              actionLabel={notificationGranted ? 'Manage' : 'Allow notifications'}
+              busy={busyKey === 'notifications'}
+              note={notes.notifications}
+              onAction={() => {
+                void runPermissionAction('notifications', requestNotificationPermission);
+              }}
+            />
           </View>
 
           <View style={styles.section}>
@@ -158,10 +301,31 @@ export default function SettingsScreen() {
 
           <View style={styles.section}>
             <ThemedText type="smallBold" themeColor="textSecondary" style={styles.sectionLabel}>
-              Privacy
+              Data
             </ThemedText>
+            <PrimaryButton
+              label={busyKey === 'reset' ? 'Resetting…' : 'Reset all schedules'}
+              variant="danger"
+              disabled={busyKey === 'reset'}
+              accessibilityLabel="Reset all schedules"
+              accessibilityHint="Deletes every quiet schedule on this device"
+              onPress={handleResetSchedules}
+            />
+            {notes.reset ? (
+              <ThemedText themeColor="textSecondary" style={styles.helper}>
+                {notes.reset}
+              </ThemedText>
+            ) : null}
+          </View>
+
+          <View style={styles.section}>
+            <ThemedText type="smallBold" themeColor="textSecondary" style={styles.sectionLabel}>
+              About
+            </ThemedText>
+            <ThemedText type="headline">Hush</ThemedText>
             <ThemedText themeColor="textSecondary" style={styles.privacy}>
-              All data stays on this device. Hush does not use accounts or cloud sync.
+              Scheduled quiet for your phone. All schedule data stays on this device. Hush does not
+              use accounts, cloud sync, or analytics in v1.
             </ThemedText>
           </View>
         </ScrollView>
@@ -194,5 +358,9 @@ const styles = StyleSheet.create({
   privacy: {
     fontSize: 15,
     lineHeight: 22,
+  },
+  helper: {
+    fontSize: 14,
+    lineHeight: 20,
   },
 });

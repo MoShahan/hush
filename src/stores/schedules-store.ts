@@ -30,6 +30,11 @@ export async function saveSchedules(schedules: QuietSchedule[]): Promise<void> {
   await writeAll(schedules);
 }
 
+/** Delete every saved schedule. */
+export async function clearAllSchedules(): Promise<void> {
+  await writeAll([]);
+}
+
 export async function addSchedule(input: QuietScheduleInput): Promise<QuietSchedule> {
   const schedules = await readRaw();
   const next = createQuietSchedule(input);

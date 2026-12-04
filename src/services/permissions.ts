@@ -86,6 +86,19 @@ export async function openDndAccessSettings(): Promise<PermissionActionResult> {
   }
 }
 
+export async function getExactAlarmPermissionGranted(): Promise<boolean> {
+  if (Platform.OS !== 'android') {
+    return false;
+  }
+
+  try {
+    const current = await getExactAlarmPermissionsAsync();
+    return current.granted;
+  } catch {
+    return false;
+  }
+}
+
 /** Request / open exact alarm settings (Android 12+). */
 export async function requestExactAlarmPermission(): Promise<PermissionActionResult> {
   if (Platform.OS !== 'android') {
