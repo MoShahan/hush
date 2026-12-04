@@ -5,6 +5,7 @@ import { hideAsync, preventAutoHideAsync } from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { Pressable } from 'react-native';
 
+import { ThemeSettingsSync } from '@/components/theme-settings-sync';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -61,6 +62,7 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <ThemeProvider initialPreference="system">
+      <ThemeSettingsSync />
       <RootNavigator />
     </ThemeProvider>
   );
