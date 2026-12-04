@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="480" viewBox="0 0 240 480" role="img">
+  <rect width="240" height="480" rx="28" fill="#F0FDFA"/>
+  <rect x="16" y="16" width="208" height="448" rx="22" fill="#042F2E"/>
+  <text x="28" y="64" fill="#CCFBF1" font-family="Georgia, serif" font-size="28" font-weight="700">Hush</text>
+  <text x="28" y="92" fill="#99F6E4" font-family="Segoe UI, sans-serif" font-size="12">Next: Today 9:00 AM</text>
+  <rect x="28" y="120" width="184" height="56" rx="14" fill="#0F766E"/>
+  <text x="40" y="154" fill="#ECFDF5" font-family="Segoe UI, sans-serif" font-size="13">Schedules enabled</text>
+  <rect x="28" y="196" width="184" height="70" rx="14" fill="#134E4A"/>
+  <text x="40" y="228" fill="#F0FDFA" font-family="Segoe UI, sans-serif" font-size="14">Work week</text>
+  <text x="40" y="248" fill="#99F6E4" font-family="Segoe UI, sans-serif" font-size="11">Mon–Fri · Silent</text>
+  <rect x="28" y="280" width="184" height="70" rx="14" fill="#134E4A"/>
+  <text x="40" y="312" fill="#F0FDFA" font-family="Segoe UI, sans-serif" font-size="14">Class</text>
+  <text x="40" y="332" fill="#99F6E4" font-family="Segoe UI, sans-serif" font-size="11">Tue Thu · Vibrate</text>
+</svg>

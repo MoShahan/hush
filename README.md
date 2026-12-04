@@ -48,7 +48,22 @@ src/types/        Shared TypeScript types
 src/modules/      Native module JS bridges
 src/providers/    React context providers
 agents/           Tool-agnostic agent guidance (AGENTS, SKILLS, RULES)
+website/          Static marketing landing page (GitHub Pages)
 ```
+
+## Marketing website
+
+Static landing page in [`website/`](./website/) — HTML/CSS/JS, no app build step.
+
+**Live:** [https://MoShahan.github.io/hush/](https://MoShahan.github.io/hush/)
+
+Preview locally:
+
+```bash
+npx --yes serve website
+```
+
+Deploy: pushes that touch `website/` or `.github/workflows/pages.yml` on `main` run the **Deploy website** workflow. One-time repo setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 ## License
 
