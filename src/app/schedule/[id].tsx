@@ -1,17 +1,16 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PrimaryButton } from '@/components/primary-button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useSchedules } from '@/hooks/use-schedules';
-import { useTheme } from '@/hooks/use-theme';
 import type { QuietSchedule } from '@/types/schedule';
 
 export default function EditScheduleScreen() {
-  const theme = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getById, remove } = useSchedules();
   const [schedule, setSchedule] = useState<QuietSchedule | null>(null);
@@ -57,15 +56,11 @@ export default function EditScheduleScreen() {
                 Edit form will go here. Mode: {schedule.mode}. Enabled:{' '}
                 {schedule.enabled ? 'yes' : 'no'}.
               </ThemedText>
-              <Pressable
-                accessibilityRole="button"
+              <PrimaryButton
+                label="Delete schedule"
+                variant="danger"
                 onPress={() => void handleDelete()}
-                style={[styles.button, { backgroundColor: theme.danger }]}
-              >
-                <ThemedText type="default" themeColor="onAccent">
-                  Delete schedule
-                </ThemedText>
-              </Pressable>
+              />
             </>
           ) : (
             <ThemedText themeColor="textSecondary">Schedule not found.</ThemedText>
@@ -89,11 +84,5 @@ const styles = StyleSheet.create({
   body: {
     fontSize: 16,
     lineHeight: 24,
-  },
-  button: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: 8,
   },
 });
