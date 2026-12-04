@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { syncQuietAlarms } from '@/services/quiet-alarms';
 import { loadSettings, patchSettings } from '@/stores/settings-store';
 import { DEFAULT_APP_SETTINGS, type AppSettings } from '@/types/settings';
 
@@ -50,6 +51,13 @@ export function useSettings() {
   const update = useCallback(async (partial: Partial<AppSettings>) => {
     const next = await patchSettings(partial);
     setSettings(next);
+    if (partial.globalEnabled !== undefined || partial.restorePreviousMode !== undefined) {
+      try {
+        await syncQuietAlarms();
+      } catch {
+        // Best-effort — global pause still persists even if alarms fail to sync.
+      }
+    }
     return next;
   }, []);
 

@@ -1,0 +1,101 @@
+import { buildAlarmPlan, schedulesSnapshotJson } from '@/services/alarm-plan';
+import { applyQuietMode, endQuietMode } from '@/services/quiet-session';
+import {
+  cancelAllExactAlarms,
+  getRingerMode,
+  isRingerModuleAvailable,
+  replaceExactAlarms,
+  setRingerMode,
+} from '@/services/ringer';
+import { resolveActiveQuietMode } from '@/services/schedule';
+import { loadSchedules } from '@/stores/schedules-store';
+import { loadRuntimeState, loadSettings } from '@/stores/settings-store';
+
+export type SyncQuietAlarmsResult = {
+  scheduled: number;
+  skipped: boolean;
+};
+
+/**
+ * Cancel and re-register exact start/end alarms from current schedules + settings.
+ * No-op outside an Android development build with the ringer module linked.
+ */
+export async function syncQuietAlarms(now = new Date()): Promise<SyncQuietAlarmsResult> {
+  if (!isRingerModuleAvailable()) {
+    return { scheduled: 0, skipped: true };
+  }
+
+  const [schedules, settings] = await Promise.all([loadSchedules(), loadSettings()]);
+
+  if (!settings.globalEnabled) {
+    await cancelAllExactAlarms();
+    return { scheduled: 0, skipped: false };
+  }
+
+  const plan = buildAlarmPlan(schedules, settings.globalEnabled, now);
+  const scheduled = await replaceExactAlarms(plan, {
+    schedulesJson: schedulesSnapshotJson(schedules),
+    globalEnabled: settings.globalEnabled,
+    restorePreviousMode: settings.restorePreviousMode,
+  });
+
+  return { scheduled, skipped: false };
+}
+
+/**
+ * On app launch (or focus): if the ringer drifted from the active window, correct it,
+ * then refresh AlarmManager registrations.
+ */
+export async function reconcileQuietSession(now = new Date()): Promise<void> {
+  if (!isRingerModuleAvailable()) {
+    return;
+  }
+
+  const [schedules, settings, runtime] = await Promise.all([
+    loadSchedules(),
+    loadSettings(),
+    loadRuntimeState(),
+  ]);
+
+  if (!settings.globalEnabled) {
+    if (runtime.activeScheduleId) {
+      try {
+        await endQuietMode();
+      } catch {
+        // Best-effort — still sync alarms below.
+      }
+    }
+    await syncQuietAlarms(now);
+    return;
+  }
+
+  const active = resolveActiveQuietMode(schedules, now);
+
+  try {
+    if (active) {
+      const scheduleId = active.scheduleIds[0] ?? runtime.activeScheduleId;
+      if (!scheduleId) {
+        await syncQuietAlarms(now);
+        return;
+      }
+
+      if (runtime.activeScheduleId == null) {
+        await applyQuietMode(scheduleId, active.mode);
+      } else {
+        const current = await getRingerMode();
+        if (current !== active.mode) {
+          await setRingerMode(active.mode);
+        }
+        if (runtime.activeScheduleId !== scheduleId) {
+          await applyQuietMode(scheduleId, active.mode);
+        }
+      }
+    } else if (runtime.activeScheduleId) {
+      await endQuietMode();
+    }
+  } catch {
+    // Drift correction is best-effort when DND is missing or native calls fail.
+  }
+
+  await syncQuietAlarms(now);
+}

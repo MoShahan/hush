@@ -1,5 +1,6 @@
 package expo.modules.hushringer
 
+import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -25,6 +26,9 @@ class HushRingerModule : Module() {
 
   private val notificationManager: NotificationManager
     get() = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+  private val alarmManager: AlarmManager
+    get() = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
   override fun definition() = ModuleDefinition {
     Name("HushRinger")
@@ -56,6 +60,59 @@ class HushRingerModule : Module() {
     AsyncFunction("requestDndAccess") {
       openDndAccessSettings()
     }
+
+    AsyncFunction("canScheduleExactAlarms") {
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+        true
+      } else {
+        alarmManager.canScheduleExactAlarms()
+      }
+    }
+
+    AsyncFunction("replaceExactAlarms") { alarms: List<Map<String, Any?>>, meta: Map<String, Any?> ->
+      val schedulesJson = meta["schedulesJson"] as? String ?: "[]"
+      val globalEnabled = meta["globalEnabled"] as? Boolean ?: true
+      val restorePreviousMode = meta["restorePreviousMode"] as? Boolean ?: true
+
+      QuietPrefs.saveSchedulesJson(context, schedulesJson)
+      QuietPrefs.setGlobalEnabled(context, globalEnabled)
+      QuietPrefs.setRestorePrevious(context, restorePreviousMode)
+
+      val parsed = alarms.mapNotNull { row -> parseAlarmSpec(row) }
+      QuietAlarmScheduler.replaceAll(context, parsed)
+      parsed.size
+    }
+
+    AsyncFunction("cancelAllExactAlarms") {
+      QuietAlarmScheduler.cancelAll(context)
+    }
+
+    AsyncFunction("rescheduleExactAlarmsFromSnapshot") {
+      QuietAlarmScheduler.rescheduleFromSnapshot(context)
+      QuietPrefs.loadAlarms(context).size
+    }
+
+    AsyncFunction("updateSchedulerRuntime") { state: Map<String, Any?> ->
+      val previous = state["previousRingerMode"] as? String
+      val activeId = state["activeScheduleId"] as? String
+      QuietPrefs.setPreviousRinger(context, previous)
+      QuietPrefs.setActiveScheduleId(context, activeId)
+    }
+  }
+
+  private fun parseAlarmSpec(row: Map<String, Any?>): QuietPrefs.AlarmSpec? {
+    val requestCode = (row["requestCode"] as? Number)?.toInt() ?: return null
+    val triggerAtMillis = (row["triggerAtMillis"] as? Number)?.toLong() ?: return null
+    val kind = row["kind"] as? String ?: return null
+    val scheduleId = row["scheduleId"] as? String ?: return null
+    val targetMode = row["targetMode"] as? String
+    return QuietPrefs.AlarmSpec(
+      requestCode = requestCode,
+      triggerAtMillis = triggerAtMillis,
+      kind = kind,
+      scheduleId = scheduleId,
+      targetMode = targetMode,
+    )
   }
 
   private fun modeFromAudioManager(mode: Int): String =

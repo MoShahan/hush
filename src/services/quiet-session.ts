@@ -3,10 +3,18 @@ import {
   getRingerMode,
   isRingerModuleAvailable,
   setRingerMode,
+  updateSchedulerRuntime,
 } from '@/services/ringer';
 import { loadRuntimeState, loadSettings, patchRuntimeState } from '@/stores/settings-store';
 import type { QuietMode, RingerMode } from '@/types/schedule';
 import type { RuntimeState } from '@/types/settings';
+
+async function persistRuntimeEverywhere(runtime: RuntimeState): Promise<void> {
+  await updateSchedulerRuntime({
+    previousRingerMode: runtime.previousRingerMode,
+    activeScheduleId: runtime.activeScheduleId,
+  });
+}
 
 export class QuietSessionError extends Error {
   readonly code: 'DND_REQUIRED' | 'UNAVAILABLE' | 'APPLY_FAILED';
@@ -65,10 +73,11 @@ export async function applyQuietMode(
     );
   }
 
-  await patchRuntimeState({
+  const runtimeNext = await patchRuntimeState({
     previousRingerMode,
     activeScheduleId: scheduleId,
   });
+  await persistRuntimeEverywhere(runtimeNext);
 
   return {
     applied: mode,
@@ -107,6 +116,7 @@ export async function endQuietMode(): Promise<EndQuietResult> {
     previousRingerMode: null,
     activeScheduleId: null,
   });
+  await persistRuntimeEverywhere(next);
 
   return { restored, runtime: next };
 }

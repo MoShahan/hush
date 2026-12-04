@@ -11,6 +11,7 @@ import { Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { ThemeProvider } from '@/providers/theme-provider';
+import { reconcileQuietSession } from '@/services/quiet-alarms';
 
 preventAutoHideAsync();
 
@@ -20,6 +21,10 @@ function RootNavigator() {
 
   useEffect(() => {
     hideAsync();
+  }, []);
+
+  useEffect(() => {
+    void reconcileQuietSession();
   }, []);
 
   return (

@@ -6,11 +6,14 @@ const mockLoadRuntimeState = jest.fn();
 const mockPatchRuntimeState = jest.fn();
 const mockLoadSettings = jest.fn();
 
+const mockUpdateSchedulerRuntime = jest.fn();
+
 jest.mock('@/services/ringer', () => ({
   isRingerModuleAvailable: () => mockIsRingerModuleAvailable(),
   checkDndAccess: (...args: unknown[]) => mockCheckDndAccess(...args),
   getRingerMode: (...args: unknown[]) => mockGetRingerMode(...args),
   setRingerMode: (...args: unknown[]) => mockSetRingerMode(...args),
+  updateSchedulerRuntime: (...args: unknown[]) => mockUpdateSchedulerRuntime(...args),
 }));
 
 jest.mock('@/stores/settings-store', () => ({
@@ -39,6 +42,7 @@ describe('quiet-session', () => {
     mockCheckDndAccess.mockReset().mockResolvedValue(true);
     mockGetRingerMode.mockReset().mockResolvedValue('normal');
     mockSetRingerMode.mockReset().mockImplementation(async (mode: string) => mode);
+    mockUpdateSchedulerRuntime.mockReset().mockResolvedValue(undefined);
     mockLoadRuntimeState.mockReset().mockResolvedValue({
       previousRingerMode: null,
       activeScheduleId: null,

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { syncQuietAlarms } from '@/services/quiet-alarms';
 import {
   addSchedule,
   getScheduleById,
@@ -8,6 +9,14 @@ import {
   removeSchedule,
 } from '@/stores/schedules-store';
 import type { QuietSchedule, QuietScheduleInput, QuietScheduleUpdate } from '@/types/schedule';
+
+async function rescheduleAlarms(): Promise<void> {
+  try {
+    await syncQuietAlarms();
+  } catch {
+    // Alarm sync is best-effort when the native module or exact-alarm permission is missing.
+  }
+}
 
 export function useSchedules() {
   const [schedules, setSchedules] = useState<QuietSchedule[]>([]);
@@ -56,6 +65,7 @@ export function useSchedules() {
   const create = useCallback(async (input: QuietScheduleInput) => {
     const created = await addSchedule(input);
     setSchedules((current) => [...current, created]);
+    await rescheduleAlarms();
     return created;
   }, []);
 
@@ -63,6 +73,7 @@ export function useSchedules() {
     const patched = await patchSchedule(id, patch);
     if (patched) {
       setSchedules((current) => current.map((item) => (item.id === id ? patched : item)));
+      await rescheduleAlarms();
     }
     return patched;
   }, []);
@@ -71,6 +82,7 @@ export function useSchedules() {
     const ok = await removeSchedule(id);
     if (ok) {
       setSchedules((current) => current.filter((item) => item.id !== id));
+      await rescheduleAlarms();
     }
     return ok;
   }, []);

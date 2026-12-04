@@ -1,13 +1,37 @@
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
-import type { RingerMode } from '@/types/schedule';
+import type { QuietMode, RingerMode } from '@/types/schedule';
+
+export type ExactAlarmInput = {
+  requestCode: number;
+  triggerAtMillis: number;
+  kind: 'start' | 'end';
+  scheduleId: string;
+  targetMode: QuietMode | null;
+};
+
+export type ExactAlarmReplaceMeta = {
+  schedulesJson: string;
+  globalEnabled: boolean;
+  restorePreviousMode: boolean;
+};
+
+export type SchedulerRuntimeInput = {
+  previousRingerMode: RingerMode | null;
+  activeScheduleId: string | null;
+};
 
 type HushRingerNativeModule = {
   getRingerMode(): Promise<RingerMode>;
   setRingerMode(mode: RingerMode): Promise<RingerMode>;
   checkDndAccess(): Promise<boolean>;
   requestDndAccess(): Promise<void>;
+  canScheduleExactAlarms(): Promise<boolean>;
+  replaceExactAlarms(alarms: ExactAlarmInput[], meta: ExactAlarmReplaceMeta): Promise<number>;
+  cancelAllExactAlarms(): Promise<void>;
+  rescheduleExactAlarmsFromSnapshot(): Promise<number>;
+  updateSchedulerRuntime(state: SchedulerRuntimeInput): Promise<void>;
 };
 
 const RINGER_MODES: readonly RingerMode[] = ['normal', 'vibrate', 'silent'];
@@ -91,4 +115,35 @@ export async function ensureDndAccess(): Promise<boolean> {
   }
   await requestDndAccess();
   return checkDndAccess();
+}
+
+export async function canScheduleExactAlarms(): Promise<boolean> {
+  const native = getNativeModule();
+  if (!native?.canScheduleExactAlarms) {
+    return false;
+  }
+  return native.canScheduleExactAlarms();
+}
+
+export async function replaceExactAlarms(
+  alarms: ExactAlarmInput[],
+  meta: ExactAlarmReplaceMeta
+): Promise<number> {
+  return requireNative().replaceExactAlarms(alarms, meta);
+}
+
+export async function cancelAllExactAlarms(): Promise<void> {
+  const native = getNativeModule();
+  if (!native?.cancelAllExactAlarms) {
+    return;
+  }
+  await native.cancelAllExactAlarms();
+}
+
+export async function updateSchedulerRuntime(state: SchedulerRuntimeInput): Promise<void> {
+  const native = getNativeModule();
+  if (!native?.updateSchedulerRuntime) {
+    return;
+  }
+  await native.updateSchedulerRuntime(state);
 }

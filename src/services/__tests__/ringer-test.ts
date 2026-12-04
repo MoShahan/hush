@@ -58,6 +58,10 @@ describe('ringer wrapper', () => {
       setRingerMode: jest.fn(async (mode: string) => mode),
       checkDndAccess: jest.fn(async () => false),
       requestDndAccess: jest.fn(async () => undefined),
+      canScheduleExactAlarms: jest.fn(async () => true),
+      replaceExactAlarms: jest.fn(async () => 2),
+      cancelAllExactAlarms: jest.fn(async () => undefined),
+      updateSchedulerRuntime: jest.fn(async () => undefined),
     };
     mockRequireOptionalNativeModule.mockReturnValue(native);
 
@@ -73,6 +77,22 @@ describe('ringer wrapper', () => {
 
     native.checkDndAccess.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     await expect(ringer.ensureDndAccess()).resolves.toBe(true);
+
+    await expect(ringer.canScheduleExactAlarms()).resolves.toBe(true);
+    await expect(
+      ringer.replaceExactAlarms([], {
+        schedulesJson: '[]',
+        globalEnabled: true,
+        restorePreviousMode: true,
+      })
+    ).resolves.toBe(2);
+    await ringer.cancelAllExactAlarms();
+    expect(native.cancelAllExactAlarms).toHaveBeenCalled();
+    await ringer.updateSchedulerRuntime({
+      previousRingerMode: 'normal',
+      activeScheduleId: 'work',
+    });
+    expect(native.updateSchedulerRuntime).toHaveBeenCalled();
   });
 
   test('APIs throw RingerUnavailableError when the module is missing', async () => {
